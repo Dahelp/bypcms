@@ -1,6 +1,157 @@
 import type {PortfolioProject} from "./data";
 export const clientProjects:PortfolioProject[] = [
   {
+    "slug": "mlt-maschinen",
+    "title": "MLT Maschinen",
+    "kind": "client",
+    "category": "Промышленное оборудование",
+    "year": "2026",
+    "lead": "Полная разработка сайта промышленного оборудования: индивидуальный дизайн, каталог и собственная CMS.",
+    "description": "Немецкоязычный сайт MLT Maschinenhandel объединяет каталог машин, услуги по шлифовальным станкам и обращения клиентов. Управление контентом реализовано на PHP и SQLite.",
+    "result": "Обновлённый mlt-maschinen.de опубликован с каталогом оборудования, страницами Service и Fachhändler и собственной панелью управления.",
+    "image": "/showcase/mlt-maschinen-home.jpg",
+    "accent": "#00a19b",
+    "demoUrl": "https://mlt-maschinen.de/",
+    "languages": [
+      "DE"
+    ],
+    "featured": false,
+    "features": [
+      "Каталог оборудования",
+      "Технические карточки машин",
+      "Услуги по шлифовальным станкам",
+      "Выбор товаров для главной",
+      "Обращения клиентов",
+      "Адаптивная вёрстка"
+    ],
+    "modules": [],
+    "services": [
+      "Индивидуальный дизайн",
+      "Разработка каталога и CMS",
+      "Перенос со старого сайта",
+      "Публикация и автодеплой"
+    ],
+    "en": {
+      "title": "MLT Maschinen",
+      "category": "Industrial machinery",
+      "lead": "Full development of an industrial machinery website with a custom design, catalog and purpose-built CMS.",
+      "description": "A German-language MLT Maschinenhandel website connecting machinery listings, grinding-machine services and customer inquiries. Content is managed through a custom PHP and SQLite CMS.",
+      "result": "The renewed mlt-maschinen.de is live with a machinery catalog, Service and Fachhändler pages and its own content management panel.",
+      "features": [
+        "Machinery catalog",
+        "Technical product pages",
+        "Grinding-machine services",
+        "Homepage product selection",
+        "Customer inquiries",
+        "Responsive layouts"
+      ],
+      "services": [
+        "Custom visual design",
+        "Catalog and CMS development",
+        "Migration from the previous website",
+        "Launch and automated deployment"
+      ]
+    },
+    "study": {
+      "task": {
+        "ru": "Заменить устаревший сайт на Joomla современным каталогом оборудования. Представить услуги по ремонту, модернизации и изготовлению шлифовальных станков и дать владельцу удобное управление страницами и товарами.",
+        "en": "Replace the legacy Joomla website with a modern machinery catalog. Present grinding-machine overhaul, modernization and manufacturing services, and give the owner straightforward control over pages and products."
+      },
+      "decisions": [
+        {
+          "title": {
+            "ru": "Промышленный характер",
+            "en": "An industrial visual identity"
+          },
+          "body": {
+            "ru": "Серебристая фактура, чёрная типографика и бирюзовые акценты опираются на палитру заказчика. Панорамный иллюстративный баннер отделён от фотографий конкретного оборудования.",
+            "en": "A silver material texture, black typography and teal accents use the client’s palette. A panoramic illustrative banner is distinct from the photographs of individual machines."
+          }
+        },
+        {
+          "title": {
+            "ru": "Каталог ведёт к обращению",
+            "en": "A catalog that leads to an inquiry"
+          },
+          "body": {
+            "ru": "Карточки объединяют фотографии, характеристики и сведения о наличии. Услуги Service и направление Fachhändler вынесены на отдельные адреса; формы сохраняют контекст выбранной машины.",
+            "en": "Product pages combine images, specifications and availability. Service and Fachhändler have dedicated URLs, while inquiry forms retain the selected machine’s context."
+          }
+        },
+        {
+          "title": {
+            "ru": "Собственная CMS и управляемые выпуски",
+            "en": "A purpose-built CMS and controlled releases"
+          },
+          "body": {
+            "ru": "Небольшая CMS на PHP и SQLite управляет товарами, страницами, изображениями и порядком машин на главной. Изменения кода проходят проверки в GitHub Actions перед автопубликацией; данные CMS сохраняются между выпусками.",
+            "en": "A compact PHP and SQLite CMS manages products, pages, images and homepage product order. Code changes pass GitHub Actions checks before automated deployment, while CMS content is preserved between releases."
+          }
+        }
+      ],
+      "outcome": {
+        "ru": "Разработан и опубликован новый mlt-maschinen.de: адаптивный промышленный сайт с каталогом, услугами, контактами и собственной CMS. Выполнен перенос с Joomla, настроены HTTPS, резервные копии и автодеплой.",
+        "en": "Developed and launched the new mlt-maschinen.de: a responsive industrial website with a catalog, services, contacts and a custom CMS. The work included Joomla migration, HTTPS, backups and automated deployment."
+      },
+      "screens": [
+        {
+          "src": "/showcase/mlt-maschinen-before.jpg",
+          "width": 1251,
+          "height": 850,
+          "title": {
+            "ru": "До обновления",
+            "en": "Before the redesign"
+          },
+          "description": {
+            "ru": "Прежняя версия на Joomla: снимок главной страницы до переноса на новую CMS.",
+            "en": "The previous Joomla website: a homepage capture made before migration to the new CMS."
+          }
+        },
+        {
+          "src": "/showcase/mlt-maschinen-catalog.jpg",
+          "width": 1251,
+          "height": 1050,
+          "title": {
+            "ru": "Каталог оборудования",
+            "en": "Machinery catalog"
+          },
+          "description": {
+            "ru": "Поиск, категории, фотографии и наличие помогают перейти от ассортимента к конкретной машине.",
+            "en": "Search, categories, photographs and availability connect the product range with individual machines."
+          }
+        },
+        {
+          "src": "/showcase/mlt-maschinen-service.jpg",
+          "width": 1251,
+          "height": 1066,
+          "title": {
+            "ru": "Service: отдельная страница услуг",
+            "en": "Service: a dedicated services page"
+          },
+          "description": {
+            "ru": "Описание капитального ремонта, модернизации и производства шлифовальных станков дополнено присланным заказчиком изображением.",
+            "en": "Grinding-machine overhaul, modernization and manufacturing services are supported by an image supplied by the client."
+          }
+        },
+        {
+          "src": "/showcase/mlt-maschinen-mobile.jpg",
+          "width": 365,
+          "height": 790,
+          "title": {
+            "ru": "Мобильная версия",
+            "en": "Mobile view"
+          },
+          "description": {
+            "ru": "Первый экран главной на телефоне сохраняет баннер, понятные действия и доступ к меню. Снимок сделан при мобильной ширине браузера.",
+            "en": "The mobile homepage opening retains the banner, clear actions and menu access. Captured at phone viewport width."
+          },
+          "mobile": true
+        }
+      ]
+    }
+  },
+
+  {
     "slug": "mlt-lifestyle",
     "title": "MLT Lifestyle",
     "kind": "client",

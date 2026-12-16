@@ -100,10 +100,7 @@ export default function Home() {
       </div>
     </section>
 
-    <details className="editionFold publicContainer" id="compare">
-      <summary>{tx("Сравнить редакции","Compare editions")}</summary>
-      <EditionComparison term={term} onTermChange={setTerm} ready={ready}/>
-    </details>
+    <EditionComparison term={term} onTermChange={setTerm} ready={ready}/>
     <section className="quoteDesk" id="builder" aria-labelledby="build-title">
       <div className="publicContainer salesBuilder">
         <div className="salesBuilderForm">

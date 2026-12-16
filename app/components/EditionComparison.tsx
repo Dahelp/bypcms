@@ -26,50 +26,104 @@ export default function EditionComparison({term, onTermChange,ready}:{term:Compa
     return () => observer.disconnect();
   }, [term,locale,ready]);
   const rows = [
-    {label:tx("Услуги и портфолио компании","Company services and portfolio"),values:[true,false,false]},
-    {label:tx("Заявки с сайта и работа с обращениями","Website inquiries and inquiry management"),values:[true,false,false]},
-    {label:tx("Товары, корзина и заказы","Products, cart and orders"),values:[false,true,false]},
+    {label:tx("Услуги и портфолио","Company services and portfolio"),values:[true,false,false]},
+    {label:tx("Заявки и работа с обращениями","Website inquiries and inquiry management"),values:[true,false,false]},
+    {label:tx("Каталог, корзина и заказы","Products, cart and orders"),values:[false,true,false]},
     {label:tx("Приём платежей через ЮKassa","Accept payments with YooKassa"),values:[false,true,false]},
     {label:tx("Темы для блога и издания","Themes for a blog or publication"),values:[false,false,true]},
-    {label:tx("Редактор страниц и медиатека","Page editor and media library"),values:[true,true,true]},
-    {label:tx("SEO: метаданные и карта сайта","SEO metadata and sitemap"),values:[true,true,true]},
   ];
-  const purpose=(index:number)=>index===0?tx("Представить компанию и получать заявки","Present your company and receive inquiries"):index===1?tx("Продавать товары и принимать оплату","Sell products and accept payments"):tx("Публиковать статьи и развивать издание","Publish stories and grow your publication");
   const actions=(edition:Edition)=>{
     const context:ComparisonContext={edition:edition.name.toLowerCase() as ComparisonContext["edition"],term,locale};
     const tag=comparisonTag(context);
     const details=withComparisonSource(`/solutions/${context.edition}/?term=${term}`,tag);
     const order=withComparisonSource(`/order/?edition=${edition.name}&term=${term}&modules=&services=`,tag,"direct");
     return <>
-      <div className="comparisonPrice" role="status" aria-live="polite" aria-atomic="true"><strong>{edition[term].toLocaleString(locale==="en"?"en-US":"ru-RU")} ₽</strong><span>{term==="annual"?tx("за год","per year"):tx("один раз","one time")}</span></div>
-      <p className="comparisonLicenseNote">{tx("Лицензия на один сайт. Включённые возможности уже в цене.","A license for one website. Included capabilities are covered by the price.")}</p>
-      <Link className="salesButton comparisonOrder" href={order} onClick={()=>trackComparison("order_click",context)}>{`${tx("Заказать","Order")} ${edition.name}`}</Link>
-      <div className="comparisonLinks"><Link href={details} aria-label={`${tx("Подробнее о","Explore")} ${edition.name}`} onClick={()=>trackComparison("details_click",context)}>{tx("Подробнее о сборке","Explore this edition")}</Link><a href={`https://demo.bypcms.ru/${demos[edition.name]}/`} target="_blank" rel="noopener noreferrer" aria-label={`${tx("Демо","Demo")} ${edition.name}`} onClick={()=>trackComparison("demo_click",context)}>{tx("Посмотреть демо","Try the demo")}</a></div>
+      <div className="comparisonPrice" role="status" aria-atomic="true">
+        <span className="comparisonRead">{edition.name} </span>{edition[term].toLocaleString(locale==="en"?"en-US":"ru-RU")} ₽
+      </div>
+      <Link className="comparisonOrder" href={order} aria-label={`${tx("Заказать","Order")} ${edition.name}`}
+        onClick={()=>trackComparison("order_click",context)}>{tx("Заказать","Order")}</Link>
+      <div className="comparisonLinks">
+        <Link href={details} aria-label={`${tx("Подробнее о","Explore")} ${edition.name}`}
+          onClick={()=>trackComparison("details_click",context)}>{tx("О редакции","Details")}</Link>
+        <a href={`https://demo.bypcms.ru/${demos[edition.name]}/`} target="_blank" rel="noopener noreferrer"
+          aria-label={`${tx("Демо","Demo")} ${edition.name}`} onClick={()=>trackComparison("demo_click",context)}>{tx("Демо","Demo")}</a>
+      </div>
     </>;
   };
-  return <section className="salesEditions editionComparison publicContainer" id="comparison-table" aria-labelledby="comparison-title">
-    <div ref={intro} className="comparisonIntro"><p className="salesEyebrow">{tx("СРАВНЕНИЕ СБОРОК","COMPARE THE EDITIONS")}</p><h2 id="comparison-title">{tx("Выберите основу под свою задачу","Choose the foundation for your project")}</h2><p>{tx("Сайт компании, интернет-магазин или издание — сравните возможности и выберите подходящую сборку.","A company website, an online store or a publication: compare the capabilities and choose your build.")}</p></div>
-    <fieldset className="comparisonTerm"><legend>{tx("Срок лицензии","License term")}</legend>{(["annual","lifetime"] as const).map(value=><label key={value}><input type="radio" name="comparison-license-term" checked={term===value} onChange={()=>onTermChange(value)}/><span>{value==="annual"?tx("На 1 год","One year"):tx("Пожизненно","Lifetime")}</span></label>)}</fieldset>
-    <p className="comparisonTermHelp">{term==="annual"?tx("Обновления в течение года. Продление оплачивается отдельно; истечение срока само по себе не отключает сайт.","Updates for one year. Renewal is separate; expiry by itself does not disable your website."):tx("Обновления приобретённой редакции и модулей без установленной даты окончания. Индивидуальная разработка и сопровождение согласуются отдельно.","Updates for the purchased edition and modules with no set expiry date. Custom development and ongoing support are agreed separately.")}</p>
-    <nav className="comparisonJump" aria-label={tx("Перейти к сборке","Jump to an edition")}>{publicEditions.map(edition=><Link key={edition.name} href={`#comparison-card-${edition.name.toLowerCase()}`}>{edition.name}</Link>)}</nav>
-    <table className="comparisonMatrix">
-      <caption>{tx("Возможности, темы и стоимость сборок BYPCMS","BYPCMS edition capabilities, themes and pricing")}</caption>
-      <colgroup><col className="comparisonLabelColumn"/><col span={3}/></colgroup>
-      <thead><tr><th scope="col">{tx("Ваша задача","Your project")}</th>{publicEditions.map((edition,index)=><th scope="col" key={edition.name}><h3>{edition.name}</h3><p>{purpose(index)}</p></th>)}</tr></thead>
-      <tbody>{rows.map(row=><tr key={row.label}><th scope="row">{row.label}</th>{row.values.map((included,index)=><td key={publicEditions[index].name} className={included?"included":"excluded"}>{included?tx("Включено","Included"):tx("Не входит","Not included")}</td>)}</tr>)}<tr><th scope="row">{tx("Три готовые темы","Three ready-made themes")}</th>{publicEditions.map(edition=><td key={edition.name}>{themes[edition.name].join(" · ")}</td>)}</tr></tbody>
-      <tfoot><tr><th scope="row">{tx("Стоимость лицензии","License price")}</th>{publicEditions.map(edition=><td key={edition.name}>{actions(edition)}</td>)}</tr></tfoot>
-    </table>
-    <div className="comparisonGrid">
-      {publicEditions.map((edition,index)=>{
-        const context:ComparisonContext={edition:edition.name.toLowerCase() as ComparisonContext["edition"],term,locale};
-        return <article className={`comparisonEdition comparisonEdition${index}`} id={`comparison-card-${context.edition}`} key={edition.name} aria-labelledby={`comparison-${context.edition}`}>
-          <header><h3 id={`comparison-${context.edition}`}>{edition.name}</h3><p>{purpose(index)}</p></header>
-          <dl className="comparisonFeatures">{rows.map(row=><div key={row.label} className={row.values[index]?"included":"excluded"}><dt>{row.label}</dt><dd>{row.values[index]?tx("Включено","Included"):tx("Не входит","Not included")}</dd></div>)}</dl>
-          <div className="comparisonThemes"><h4>{tx("Три готовые темы","Three ready-made themes")}</h4><p>{themes[edition.name].join(" · ")}</p></div>
-          {actions(edition)}
-        </article>;
-      })}
-    </div>
-    <div className="comparisonFootnote"><p>{tx("В каждой сборке: CMS, установщик, инструкция и ключ лицензии. Домен, хостинг, индивидуальный дизайн, наполнение и запуск согласуются отдельно. Дополнительные услуги можно выбрать при оформлении заказа.","Every build includes the CMS, installer, instructions and license key. Domain, hosting, custom design, content and launch services are agreed separately. Choose any additional services at checkout.")}</p><p>{tx("Демо представлены на русском. Дополнительные языки проекта требуют отдельного согласования. Для приёма платежей нужен собственный аккаунт ЮKassa и настройка подключения.","Demos are in Russian. Additional project languages require a separate agreement. Accepting payments requires your own YooKassa account and connection setup.")}</p></div>
-  </section>;
+  const fold=useRef<HTMLDetailsElement>(null);
+  useEffect(()=>{
+    const reveal=()=>{
+      if(window.location.hash==="#compare" && fold.current) fold.current.open=true;
+    };
+    reveal();
+    window.addEventListener("hashchange",reveal);
+    return ()=>window.removeEventListener("hashchange",reveal);
+  },[]);
+
+  const title=tx("Сравнить редакции","Compare editions");
+  return <div className="comparisonWrap">
+    <details ref={fold} className="editionFold publicContainer" id="compare" onToggle={event=>{
+      // Keep the open sheet when following the language switch or reloading.
+      const hash=event.currentTarget.open?"#compare":"";
+      if(hash===location.hash || (!hash && location.hash!=="#compare")) return;
+      history.replaceState(history.state,"",location.pathname+location.search+hash);
+      window.dispatchEvent(new Event("bypcms:configuration"));
+    }}>
+      <summary>
+        <span className="lead">
+          <strong>{tx("Сравнить","Compare")} <em>{tx("редакции","editions")}
+            <svg viewBox="0 0 190 16" aria-hidden="true"><path d="M3 13Q90 -1 187 6Q142 7 110 14" stroke="currentColor" fill="none" strokeWidth="2"/></svg>
+          </em></strong>
+          <small>{tx("Возможности, темы и цены","Features, themes and prices")}</small>
+        </span>
+        <svg className="fold" viewBox="0 0 210 116" aria-hidden="true"><g stroke="#312436" strokeWidth="1.3" strokeLinejoin="round"><path fill="#f3c7ac" d="M18 20L80 9 135 23 194 12 194 97 135 108 80 94 18 105Z"/><path fill="#fffdf8" d="M13 16L75 5 130 19 189 8 189 93 130 104 75 90 13 101Z"/><path fill="#efe4d5" d="M75 5L130 19V104L75 90Z"/><path strokeWidth="6" stroke="#b23119" d="M22 30l30 -5"/><path strokeWidth="6" stroke="#1834a4" d="M84 23l24 6"/><path strokeWidth="6" stroke="#e9ac02" d="M139 33l30 -6"/><path id="comparisonRule" d="M22 44l44 -8m18 0 36 9m19 1 41 -8"/><use href="#comparisonRule" y="12"/><use href="#comparisonRule" y="24"/><use href="#comparisonRule" y="36"/></g><path d="M143 63q9 7 11 15Q165 53 198 30" fill="none" stroke="#b33117" strokeWidth="4" strokeLinecap="round"/></svg>
+        <span className="plus" aria-hidden="true"/>
+      </summary>
+      <div className="sheet" id="comparison-table">
+        <div className="toolbar" ref={intro} role="group" aria-label={tx("Срок лицензии","License term")}>
+          <span>{tx("Срок лицензии","License term")}</span>
+          {(["annual","lifetime"] as const).map(value=>
+            <button type="button" key={value} aria-pressed={term===value} onClick={()=>onTermChange(value)}>
+              {value==="annual"?tx("На год","One year"):tx("Бессрочно","Lifetime")}
+            </button>)}
+        </div>
+        <table className="comparisonMatrix" aria-label={title} role="table">
+          <thead role="rowgroup"><tr role="row">
+            <th scope="col" role="columnheader">{tx("Для вашего сайта","For your website")}</th>
+            {publicEditions.map(edition=><th scope="col" role="columnheader" key={edition.name}>
+              <img src={`/assembly/${edition.name.toLowerCase()}-cover.webp`} alt="" loading="lazy" width="40" height="54"/>{edition.name}
+            </th>)}
+          </tr></thead>
+          <tbody role="rowgroup">
+            {rows.map(row=><tr key={row.label} role="row">
+              <th scope="row" role="rowheader">{row.label}</th>
+              {row.values.map((included,index)=>
+                <td role="cell" key={publicEditions[index].name} className={included?"comparisonYes":"off"}>
+                  <span className="comparisonRead">{included?tx("Включено","Included"):tx("Не входит","Not included")}</span>
+                  {included?<svg aria-hidden="true" viewBox="0 0 34 24"><path d="M3 12Q8 14 11 21Q19 10 31 3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>:<span aria-hidden="true">—</span>}
+                </td>)}
+            </tr>)}
+            <tr role="row"><th scope="row" role="rowheader">{tx("Готовые темы","Included themes")}</th>
+              {publicEditions.map(edition=><td role="cell" key={edition.name}>
+                {themes[edition.name].map(theme=><span className="themeName" key={theme}>{theme}</span>)}
+              </td>)}
+            </tr>
+          </tbody>
+          <tfoot role="rowgroup"><tr role="row">
+            <th scope="row" role="rowheader">{tx("Лицензия на один сайт","Single-site license")}</th>
+            {publicEditions.map(edition=><td role="cell" key={edition.name}>{actions(edition)}</td>)}
+          </tr></tfoot>
+        </table>
+        <aside>
+          <p>{tx("Во всех редакциях есть редактор страниц, медиатека, SEO и карта сайта. В комплект входят CMS, установщик, инструкция и ключ для одного сайта.","All editions include a page editor, media library, SEO tools and a sitemap. Each comes with the CMS, installer, instructions and a single-site license key.")}</p>
+          <details className="comparisonNotes">
+            <summary>{tx("Обновления и дополнительные расходы","Updates and additional costs")}</summary>
+            <p className="comparisonTermHelp">{term==="annual"?tx("Обновления в течение года. Продление оплачивается отдельно; истечение срока само по себе не отключает сайт.","Updates for one year. Renewal is separate; expiry by itself does not disable your website."):tx("Обновления приобретённой редакции и модулей без установленной даты окончания. Индивидуальная разработка и сопровождение согласуются отдельно.","Updates for the purchased edition and modules with no set expiry date. Custom development and ongoing support are agreed separately.")}</p>
+            <p>{tx("Домен, хостинг, дизайн, наполнение, запуск и дополнительные языки согласуются отдельно. Демо доступны на русском. Для приёма платежей нужны аккаунт ЮKassa и настройка подключения.","Domain, hosting, design, content, launch and additional languages are agreed separately. Demos are in Russian. Payments require a YooKassa account and integration setup.")}</p>
+          </details>
+        </aside>
+      </div>
+    </details>
+  </div>;
 }

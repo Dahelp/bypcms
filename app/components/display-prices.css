@@ -1,0 +1,16 @@
+.displayEditor fieldset{margin:0;padding:0;border:0;min-width:0}
+.displayEditor p{max-width:76ch;line-height:1.55;margin:12px 0}
+.displayEditor h3{margin:24px 0 10px;font:500 24px/1.3 literata,serif}
+.displayEditor .displayRow{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(110px,20%));align-items:center;gap:16px;padding:12px 0;border-top:1px solid #968e844f}
+.displayEditor label{display:grid;gap:5px;font:500 14px/1.4 golos-text,sans-serif;min-width:0}
+.displayEditor input,.displayEditor select{font:400 16px golos-text,sans-serif;min-width:0;max-width:100%;width:100%;padding:10px;border:1px solid #867976;background:white;color:#2a1c31;border-radius:4px;min-height:44px}
+.displayEditor select{width:min(100%,320px)}
+.displayEditor .displayButtons{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.displayEditor .displayButtons button{min-height:44px;padding:10px 16px;border:1px solid #aa3019;background:#aa3019;color:white;border-radius:4px;cursor:pointer}
+.displayEditor .displayButtons button[type=reset]{color:#a52a16;background:transparent}
+.displayEditor button:disabled{opacity:.55;cursor:default}
+.displayEditor [role=alert]{color:#aa3019}
+@media(max-width:720px){
+.displayEditor .displayRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.displayEditor .displayRow>div{grid-column:1/-1}
+}

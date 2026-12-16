@@ -84,6 +84,7 @@
 .editionFold .comparisonNotes summary{cursor:pointer;padding:12px 0;font-weight:500}
 .editionFold aside p{margin:0 0 6px}
 .editionFold .comparisonPrice{white-space:nowrap}
+.editionFold tfoot:has(.currencyReference) .comparisonPrice{min-height:2.8em;white-space:normal;overflow-wrap:anywhere}
 .editionFold>summary .plus{flex-shrink:0}
 .editionFold>summary .lead{min-width:0}
 .editionFold .toolbar button{min-height:44px}

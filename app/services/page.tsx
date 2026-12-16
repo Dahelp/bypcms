@@ -1,4 +1,5 @@
 "use client";
+import {useReferencePrices} from "../components/useReferencePrices";
 import {useState} from "react";
 import {LocaleLink as Link,useLocale,usePublicText} from "../components/PublicLocale";
 import {publicServices} from "../modules/data";
@@ -36,6 +37,7 @@ export default function ServicesPage(){
   const keys=(params.get("services")||"").split(",");
   const chosen=publicServices.filter(s=>keys.includes(s.slug));
   const slugs=chosen.map(s=>s.slug);
+  const reference=useReferencePrices(en);
   const rub=(n:number)=>n.toLocaleString(en?"en-US":"ru-RU")+" ₽";
   const order="/order/?services_only=1&services=";
   const monthly=chosen.find(s=>s.billing==="monthly");
@@ -58,7 +60,7 @@ export default function ServicesPage(){
           const checked=slugs.includes(s.slug);
           return <article key={key}>
             <label><input type="checkbox" checked={checked} onChange={()=>update({services:(checked?slugs.filter(k=>k!==key):[...slugs,key]).join(",")})}/>
-              <strong>{t(s.name)}</strong><span>{t("от")} {rub(s.price)} / {t(s.unit)}</span>
+              <strong>{t(s.name)}</strong><span>{t("от")} {rub(s.price)} / {t(s.unit)}{reference(s.price,"service."+s.slug)}</span>
             </label>
             <p>{t(s.lead)}</p>
             <Link href={order+key}>{en?"Order separately":"Заказать отдельно"}</Link>
@@ -69,9 +71,9 @@ export default function ServicesPage(){
         <h2>{en?"Your brief":"Ваш заказ"}</h2>
         <div aria-live="polite">
           {!chosen.length&&<p>{en?"Tick a service to see its cost here.":"Отметьте нужные работы в списке. Здесь появится расчёт."}</p>}
-          {chosen.map(s=><div key={s.slug}><span>{t(s.name)}</span><b>{rub(s.price)}{s.billing==="monthly"?(en?"/mo":"/мес"):""}</b></div>)}
-          {!!once&&<strong>{en?"Once":"Разово"} · {t("от")} {rub(once)}</strong>}
-          {monthly&&<strong>{en?"Monthly":"В месяц"} · {t("от")} {rub(monthly.price)}</strong>}
+          {chosen.map(s=><div key={s.slug}><span>{t(s.name)}</span><b>{rub(s.price)}{s.billing==="monthly"?(en?"/mo":"/мес"):""}{reference(s.price,"service."+s.slug)}</b></div>)}
+          {!!once&&<strong>{en?"Once":"Разово"} · {t("от")} {rub(once)}{reference(once,...chosen.filter(s=>s.billing==="once").map(s=>"service."+s.slug))}</strong>}
+          {monthly&&<strong>{en?"Monthly":"В месяц"} · {t("от")} {rub(monthly.price)}{reference(monthly.price,"service."+monthly.slug)}</strong>}
         </div>
         <p>{en?"Final pricing depends on scope and integrations. We agree it before signing.":"Стоимость зависит от объёма работ и интеграций. Согласуем её до подписания договора."}</p>
         {!!chosen.length&&<Link className="pressAction" href={order+slugs.join(",")}>{en?"Place order":"Оформить заказ"}</Link>}

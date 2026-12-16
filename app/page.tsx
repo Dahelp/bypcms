@@ -1,4 +1,5 @@
 "use client";
+import {useReferencePrices} from "./components/useReferencePrices";
 import EditionComparison from "./components/EditionComparison";
 import { useEffect, useState } from "react";
 import { LocaleLink as Link, useLocale, usePublicText } from "./components/PublicLocale";
@@ -21,6 +22,8 @@ export default function Home() {
   const estimateServices=publicServices.map(service=>({slug:service.slug,amountMinor:service.price*100,billing:service.billing}));
   const estimate=estimateBuild(total*100,estimateServices,services);
   const params=new URLSearchParams({edition:selected.name,term,modules:selectedExtras.join(","),services:services.join(",")});
+  const reference=useReferencePrices(locale==="en");
+  const licenseKey=selected.name.toLowerCase()+"."+term;
   const money=(value:number)=>value.toLocaleString(locale==="en"?"en-US":"ru-RU")+" ₽";
   useEffect(()=>{void Promise.resolve().then(()=>{const query=new URLSearchParams(window.location.search);const item=publicEditions.find(item=>item.name.toLowerCase()===(query.get("edition")||"").toLowerCase());if(item)setEdition(item.name);if(query.get("term")==="lifetime")setTerm("lifetime");setExtras([...new Set((query.get("modules")||"").split(","))].filter(key=>publicModules.some(item=>item.slug===key&&item.readiness!=="planned")));setServices([...new Set((query.get("services")||"").split(","))].filter(key=>publicServices.some(item=>item.slug===key)));setReady(true);});},[]);
   const extraKey=selectedExtras.join(","), serviceKey=services.join(",");
@@ -84,7 +87,7 @@ export default function Home() {
               <button type="button" aria-pressed={active} onClick={()=>choose(item.name)}>
                 <span className="volume">0{k+1}</span>
                 <span className="editionName">{item.name}</span>
-                <span className="editionPrice">{money(item[term])}<small>{term==="annual"?tx("в год","per year"):tx("один раз","once")}</small></span>
+                <span className="editionPrice">{money(item[term])}{reference(item[term],item.name.toLowerCase()+"."+term)}<small>{term==="annual"?tx("в год","per year"):tx("один раз","once")}</small></span>
               </button>
               <p>{t(item.note)}</p>
               {active&&<div className="editionInfo">
@@ -100,7 +103,7 @@ export default function Home() {
       </div>
     </section>
 
-    <EditionComparison term={term} onTermChange={setTerm} ready={ready}/>
+    <EditionComparison reference={reference} term={term} onTermChange={setTerm} ready={ready}/>
     <section className="quoteDesk" id="builder" aria-labelledby="build-title">
       <div className="publicContainer salesBuilder">
         <div className="salesBuilderForm">
@@ -141,7 +144,7 @@ export default function Home() {
               <input type="checkbox" checked={services.includes(item.slug)}
                 onChange={()=>setServices(old=>old.includes(item.slug)?old.filter(key=>key!==item.slug):[...old,item.slug])}/>
               <span>{t(item.name)}</span>
-              <span>{tx("от ","from ")}{money(item.price)} / {t(item.unit)}</span>
+              <span>{tx("от ","from ")}{money(item.price)} / {t(item.unit)}{reference(item.price,"service."+item.slug)}</span>
             </label>)}
           </fieldset>
           <div className="quoteLinks">{services.length>0&&<button type="button" onClick={()=>setServices([])}>{tx("Убрать услуги","Clear services")}</button>}<Link href={"/services/?"+params}>{tx("Состав работ","What's included")}</Link><Link href={"/modules/?"+params}>{tx("Все модули","All modules")}</Link></div>
@@ -153,15 +156,15 @@ export default function Home() {
               <div><span>BYPCMS</span><h3>{selected.name}</h3></div>
               <img src={`/assembly/${selected.name.toLowerCase()}-cover.webp`} alt="" loading="lazy" width="60" height="90"/>
             </div>
-            <div className="paperRow"><span>{tx("Лицензия","License")} · {termLabel}</span><b>{money(selected[term])}</b></div>
+            <div className="paperRow"><span>{tx("Лицензия","License")} · {termLabel}</span><b>{money(selected[term])}{reference(selected[term],licenseKey)}</b></div>
             {compatible.filter(m=>selectedExtras.includes(m.slug)).map(item=>
               <div className="paperRow extra" key={item.slug}><span>{t(item.name)}</span><b>{money(item.price)}</b></div>)}
             {selectedServices.map(item=><div className="paperRow extra" key={item.slug}>
-              <span>{t(item.name)}{item.billing==="monthly"&&tx(" · 1-й месяц"," · 1st month")}</span><b>{tx("от ","from ")}{money(item.price)}</b>
+              <span>{t(item.name)}{item.billing==="monthly"&&tx(" · 1-й месяц"," · 1st month")}</span><b>{tx("от ","from ")}{money(item.price)}{reference(item.price,"service."+item.slug)}</b>
             </div>)}
             <div className="buildEstimateTotal" role="status" aria-atomic="true">
               <span>{tx("Итого на старте","Initial estimate")}</span>
-              <strong key={estimate.initialMinor}>{priceLabel}</strong>
+              <strong key={estimate.initialMinor}>{priceLabel}{reference(estimate.initialMinor/100,licenseKey,...selectedServices.map(s=>"service."+s.slug))}</strong>
             </div>
             {estimate.monthlyMinor>0&&<p>{tx("Далее от ","Then from ")}{money(estimate.monthlyMinor/100)}{tx(" в месяц за сопровождение."," a month for support.")}</p>}
             {term==="annual"&&<p>{tx("Продление через год по действующему тарифу.","Renew after a year at the current rate.")}</p>}

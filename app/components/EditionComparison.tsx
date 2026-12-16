@@ -1,5 +1,6 @@
 "use client";
 
+import type {useReferencePrices} from "./useReferencePrices";
 import {useEffect, useRef} from "react";
 import {LocaleLink as Link, useLocale} from "./PublicLocale";
 import {publicEditions} from "../modules/data";
@@ -10,7 +11,7 @@ const themes = {Business:["Atelier", "Corporate", "Mono"], Commerce:["Gallery", 
 const demos = {Business:"atelier", Commerce:"gallery", Content:"chronicle"};
 type Edition=(typeof publicEditions)[number];
 
-export default function EditionComparison({term, onTermChange,ready}:{term:ComparisonTerm;onTermChange:(term:ComparisonTerm)=>void;ready:boolean}) {
+export default function EditionComparison({term, onTermChange,ready,reference}:{reference:ReturnType<typeof useReferencePrices>;term:ComparisonTerm;onTermChange:(term:ComparisonTerm)=>void;ready:boolean}) {
   const locale = useLocale();
   const tx = (ru:string,en:string) => locale === "en" ? en : ru;
   const intro = useRef<HTMLDivElement>(null);
@@ -39,7 +40,7 @@ export default function EditionComparison({term, onTermChange,ready}:{term:Compa
     const order=withComparisonSource(`/order/?edition=${edition.name}&term=${term}&modules=&services=`,tag,"direct");
     return <>
       <div className="comparisonPrice" role="status" aria-atomic="true">
-        <span className="comparisonRead">{edition.name} </span>{edition[term].toLocaleString(locale==="en"?"en-US":"ru-RU")} ₽
+        <span className="comparisonRead">{edition.name} </span>{edition[term].toLocaleString(locale==="en"?"en-US":"ru-RU")} ₽{reference(edition[term],context.edition+"."+term)}
       </div>
       <Link className="comparisonOrder" href={order} aria-label={`${tx("Заказать","Order")} ${edition.name}`}
         onClick={()=>trackComparison("order_click",context)}>{tx("Заказать","Order")}</Link>
@@ -116,6 +117,8 @@ export default function EditionComparison({term, onTermChange,ready}:{term:Compa
           </tr></tfoot>
         </table>
         <aside>
+          {locale==="en"&&publicEditions.some(e=>reference(e[term],e.name.toLowerCase()+"."+term))&&
+            <p>Prices marked ≈ are for reference. Payment is in Russian rubles (RUB).</p>}
           <p>{tx("Во всех редакциях есть редактор страниц, медиатека, SEO и карта сайта. В комплект входят CMS, установщик, инструкция и ключ для одного сайта.","All editions include a page editor, media library, SEO tools and a sitemap. Each comes with the CMS, installer, instructions and a single-site license key.")}</p>
           <details className="comparisonNotes">
             <summary>{tx("Обновления и дополнительные расходы","Updates and additional costs")}</summary>

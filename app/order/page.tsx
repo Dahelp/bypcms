@@ -1,4 +1,5 @@
 "use client";
+import {useReferencePrices} from "../components/useReferencePrices";
 import {responseMessage} from "../components/panel-api";
 import { LocaleLink as Link, usePublicText, useLocale } from "../components/PublicLocale";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
@@ -16,6 +17,7 @@ const initial:Draft={edition:"business",term:"annual",modules:[],services:[],dom
 async function checkoutJson(response:Response,fallback:string){try{if(!response.headers.get("content-type")?.includes("application/json"))throw new Error();const json=await response.json();if(!json||typeof json!=="object"||Array.isArray(json))throw new Error();return json;}catch{throw new Error(fallback);}}
 export default function OrderPage(){
  const t=usePublicText(),locale=useLocale();
+ const reference=useReferencePrices(locale==="en");
  const money=(minor:number)=>new Intl.NumberFormat(locale==="en"?"en-US":"ru-RU",{style:"currency",currency:"RUB"}).format(minor/100);
  const[terms,setTerms]=useState(false),[privacy,setPrivacy]=useState(false);
  const[data,setData]=useState<Bootstrap|null>(null),[draft,setDraft]=useState<Draft>(initial),[quote,setQuote]=useState<Quote|null>(null),[error,setError]=useState(""),[quoteError,setQuoteError]=useState(""),[quoteKey,setQuoteKey]=useState(""),[busy,setBusy]=useState(false),[next,setNext]=useState("/order/"),[renewal,setRenewal]=useState(0);
@@ -76,6 +78,7 @@ export default function OrderPage(){
  const expectedLicense=edition?edition[draft.term==="annual"?"annual":"lifetime"]+publicModules.filter(m=>draft.modules.includes(m.slug)&&!edition.modules.some(key=>key===m.slug)).reduce((sum,m)=>sum+m.price,0):0;
  const expected=expectedLicense*100+publicServices.filter(s=>draft.services.includes(s.slug)).reduce((sum,s)=>sum+s.price*100,0);
  const actual=quoteCurrent&&quote?estimateBuild(quote.amount_minor,estimateServices,quote.services).initialMinor:null;
+ const referenceTotal=actual!==null&&!renewal?reference(actual/100,...(servicesOnly?[]:[draft.edition+"."+draft.term]),...draft.services.map(s=>"service."+s)):null;
  const difference=actual!==null&&!renewal?actual-expected:0;
  function changeEdition(key:string){
    if(!data)return;
@@ -104,6 +107,7 @@ export default function OrderPage(){
      <h2 id="order-summary-title">{t("Ваш расчёт")}</h2>
      <p className="orderSelection">{servicesOnly?t("Только услуги, без лицензии"):`BYPCMS ${data.catalog.editions[draft.edition]?.name||draft.edition} · ${draft.term==="lifetime"?t("Пожизненная"):t("1 год")}`}</p>
      {quoteCurrent&&quote?<BuildEstimate key={selectionKey} licenseMinor={quote.amount_minor} catalog={estimateServices} selected={quote.services} includeLicense={!servicesOnly} licenseItems={quote.items.map((item,index)=>({...item,name:index===0&&!renewal?t("Лицензия BYPCMS"):t(item.name)}))} totalLabel={quote.services.length?undefined:t("Итого")}/>:quoteError?<div className="checkoutError" role="alert"><p>{quoteError}</p><button className="checkoutRetry" type="button" onClick={()=>{setQuote(null);setQuoteError("");void load()}}>{t("Повторить расчёт")}</button></div>:<p role="status">{t("Пересчитываем стоимость…")}</p>}
+     {referenceTotal&&<p className="checkoutHelp">Indicative total {referenceTotal} Your invoice and payment will be in Russian rubles (RUB).</p>}
      {!!difference&&<p role="status" className="checkoutNotice">{en?"Difference from the estimate":"Разница со сметой"} · {difference>0?"+":""}{money(difference)}. {en?"Review the new total before submitting.":"Проверьте новую сумму перед отправкой."}</p>}
      {!servicesOnly&&draft.term==="annual"&&<p className="checkoutHelp">{en?"Renew in one year at the applicable rate.":"Продление через год по действующему тарифу."}</p>}
      {servicesOnly&&<p className="checkoutHelp">{en?"Services are invoiced separately.":"Услуги оформляются по согласованному счёту."}</p>}
@@ -133,7 +137,7 @@ export default function OrderPage(){
       {availableModules.map(m=>{const included=data.catalog.availability.some(a=>a.edition.toLowerCase()===draft.edition&&a.module_key===m.module_key&&a.availability==="included");return <label className="checkoutCheck" key={m.module_key}><input type="checkbox" disabled={included} checked={included||draft.modules.includes(m.module_key)} onChange={e=>update("modules",e.target.checked?[...draft.modules,m.module_key]:draft.modules.filter(x=>x!==m.module_key))}/><span className="checkoutOptionText">{t(m.name)}<small>{included?t("Входит в редакцию"):money(m.minor)}</small></span></label>;})}
      </fieldset>}
      <fieldset className="checkoutOptions"><legend>{t("Услуги по согласованию")}</legend><p className="checkoutHelp">{t("Добавьте нужные услуги. Их стоимость предварительная и входит в расчёт на старт.")}</p>
-      {Object.entries(data.catalog.services).map(([key,[name,minor]])=><label className="checkoutCheck" key={key}><input type="checkbox" checked={draft.services.includes(key)} onChange={e=>update("services",e.target.checked?[...draft.services,key]:draft.services.filter(x=>x!==key))}/><span className="checkoutOptionText">{t(name)}<small>{t("от")}{" "}{money(minor)}{key==="support"?t(" / месяц"):t(" / проект")}</small></span></label>)}
+      {Object.entries(data.catalog.services).map(([key,[name,minor]])=><label className="checkoutCheck" key={key}><input type="checkbox" checked={draft.services.includes(key)} onChange={e=>update("services",e.target.checked?[...draft.services,key]:draft.services.filter(x=>x!==key))}/><span className="checkoutOptionText">{t(name)}<small>{t("от")}{" "}{money(minor)}{key==="support"?t(" / месяц"):t(" / проект")}{reference(minor/100,"service."+key)}</small></span></label>)}
      </fieldset>
     </>}
     <section className="checkoutDetails" aria-labelledby="order-details-title">
@@ -148,7 +152,7 @@ export default function OrderPage(){
      </>}
     </section>
     <div className="checkoutSubmit">
-     {actual!==null&&<p className="checkoutFinal">{quote?.services.length?(en?"Estimate from":"Предварительно от"):(en?"Total":"Итого")} <strong>{money(actual)}</strong></p>}
+     {actual!==null&&<p className="checkoutFinal">{quote?.services.length?(en?"Estimate from":"Предварительно от"):(en?"Total":"Итого")} <strong>{money(actual)}</strong>{referenceTotal}</p>}
      {data.customer&&<p ref={buyerStatus} className="checkoutBuyer" tabIndex={-1} role={emailStatus?"status":undefined}>
       {emailStatus?t("Email подтверждён"):t("Покупатель:")}{" "}
       {data.customer.name!==data.customer.email&&data.customer.name}<span>{data.customer.email}</span>

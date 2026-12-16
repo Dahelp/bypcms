@@ -67,4 +67,10 @@ for(const [path,required] of [['/account/forgot.php','Восстановлени
 }
 
 for(const edition of ['content','business','commerce']){const r=await fetch(origin+'/commerce/index.php?action=quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({edition,term:'annual',modules:['analytics'],services:[]}),signal:AbortSignal.timeout(20000)});const j=await r.json();if(r.status!==422||!j.error?.includes('недоступен'))throw new Error('Unsupported sales not blocked: '+edition);console.log('PASS unsupported Analytics sale rejected: '+edition);}
-const planned=await fetch(origin+'/modules/analytics/',{signal:AbortSignal.timeout(20000)});const plannedHtml=await planned.text();if(planned.status!==200||!plannedHtml.includes('В разработке · не продаётся')||plannedHtml.includes('24 892'))throw new Error('Planned module still marketed as ready');console.log('PASS public planned module status');
+const planned=await fetch(origin+'/modules/analytics/',{signal:AbortSignal.timeout(20000)});
+const plannedHtml=await planned.text();
+const visible=plannedHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,' ').replace(/&nbsp;|\s+/g,' ');
+if(planned.status!==200||!visible.includes('Модуль в разработке. Не продаётся и не включается в новые сборки.')||/24\s*892/.test(visible)){
+  throw new Error('Expected the unavailable Analytics module notice without a sales price');
+}
+console.log('PASS public planned module status');

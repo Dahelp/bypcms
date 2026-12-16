@@ -261,3 +261,6 @@ main:has(>#press-menu) .editionSelect .active .ownerCover{transform:rotate(-4deg
 @media(max-width:374px){
  main:has(>#press-menu) .panelTable .panelCellTitle:has(.mediaThumb){flex-direction:column;align-items:flex-start}
 }
+
+/* Keep the rotated paper inside the sign-in screen. */
+.panelSessionGate.panelSessionGate{overflow-x:clip}

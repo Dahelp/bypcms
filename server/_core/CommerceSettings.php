@@ -11,7 +11,7 @@ final class CommerceSettings {
     private string $directory;
     public function root():string{return $this->root;}
     public function __construct(private string $root,private array $config){$this->directory=UpdateRuntime::storage($root,true).'/commerce';if(!is_dir($this->directory)&&!mkdir($this->directory,0750,true))throw new RuntimeException('Нет приватного каталога настроек оплаты.');}
-    public static function defaults():array{return ['payments_enabled'=>false,'mode'=>'test','shop_id'=>'','receipt_mode'=>'npd_manual','npd_manual_confirmed'=>false,'vat_code'=>0,'tax_system_code'=>0,'payment_subject'=>'','payment_mode'=>'','smtp_enabled'=>false,'smtp_host'=>'','smtp_port'=>587,'smtp_security'=>'starttls','smtp_user'=>'','from_email'=>'','from_name'=>'BYPCMS','owner_email'=>''];}
+    public static function defaults():array{return ['checkout_enabled'=>false,'payments_enabled'=>false,'mode'=>'test','shop_id'=>'','receipt_mode'=>'npd_manual','npd_manual_confirmed'=>false,'vat_code'=>0,'tax_system_code'=>0,'payment_subject'=>'','payment_mode'=>'','smtp_enabled'=>false,'smtp_host'=>'','smtp_port'=>587,'smtp_security'=>'starttls','smtp_user'=>'','from_email'=>'','from_name'=>'BYPCMS','owner_email'=>''];}
     public function get():array {
         $saved=UpdateRuntime::json($this->directory.'/settings.json');$data=array_replace(self::defaults(),$saved);
         foreach(['shop_secret','smtp_password']as $key)$data[$key]=empty($saved[$key.'_cipher'])?'':LicenseCrypto::decrypt($saved[$key.'_cipher'],$this->config['app']['key']);

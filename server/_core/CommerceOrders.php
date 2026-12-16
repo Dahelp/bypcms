@@ -25,6 +25,30 @@ final class CommerceOrders {
     public function available(bool $allowTest=false):bool {
         $s=$this->settings->get();return $s['payments_enabled']&&($s['mode']==='live'||$allowTest)&&($this->settings->workerStatus()['at']??0)>time()-900;
     }
+    public function checkoutAvailable(bool $allowTest):bool {
+        $s=$this->settings->get();
+        return $s['checkout_enabled'] && $s['payments_enabled'] && ($allowTest||$s['mode']==='live') && $this->settings->workerStatus()['healthy'];
+    }
+    public static function online(array $row):bool {
+        return (json_decode($row['items_json'],true)['billing']??'')==='api';
+    }
+    private function checkCheckout(array $order,array $settings):void {
+        $data=json_decode($order['items_json'],true);
+        $invoice=$this->invoices->latest((int)$order['id']);
+        if(!self::online($order)){
+            if($invoice||($data['billing']??'')==='invoice')throw new RuntimeException('Заказ оплачивается по выставленному счёту. ЮKassa доступна по дополнительной ссылке в нём.');
+            return; // Existing API purchases predate the billing field.
+        }
+        if(!$this->settings->workerStatus()['healthy']||($data['shop']??null)!==$settings['shop_id']||$order['mode']!==$settings['mode'])
+            throw new RuntimeException('Для заказа недоступен исходный магазин ЮKassa. Обратитесь к продавцу.');
+        if($order['kind']==='inquiry'||(int)$order['amount_minor']<100||array_sum(array_column($data['items'],'minor'))!==(int)$order['amount_minor'])
+            throw new RuntimeException('Сначала согласуйте точную стоимость заказа.');
+        if(!$invoice&&!$data['services']&&$order['kind']!=='service')return;
+        if(!$invoice||$invoice['state']!=='issued'||!$invoice['accepted_at']||(int)$invoice['accepted_by']!==(int)$order['customer_id']
+            ||$invoice['legal_version']!==CommerceLegal::VERSION||$invoice['expires_on']<gmdate('Y-m-d')
+            ||$invoice['yookassa_url']!==''||(int)$invoice['amount_minor']!==(int)$order['amount_minor'])
+            throw new RuntimeException('Нужен действующий счёт с точной суммой, принятый покупателем.');
+    }
     public function limit(string $bucket,int $maximum=60,int $seconds=600):void {
         $key=hash_hmac('sha256','commerce:'.$bucket,$this->config['app']['key']);$start=intdiv(time(),$seconds)*$seconds;
         $this->db->execute('INSERT INTO byp_license_requests(bucket,window_start,request_count) VALUES(?,?,1) ON DUPLICATE KEY UPDATE request_count=request_count+1',[$key,$start]);
@@ -53,10 +77,12 @@ final class CommerceOrders {
         return ['edition'=>$edition,'term'=>'annual','modules'=>json_decode($row['entitlements'],true,32,JSON_THROW_ON_ERROR),'services'=>[],'items'=>[['name'=>'Продление BYPCMS '.$row['edition'].' на 1 год','minor'=>self::EDITIONS[$edition]['annual']]],'amount_minor'=>self::EDITIONS[$edition]['annual'],'kind'=>'renewal','renewal_license_id'=>$id,'domain'=>$row['domain']];
     }
     public function renewalQuote(int $customer,int $id):array{return $this->renewal($customer,$id);}
-    public function create(int $customer,array $input):array {
+    public function create(int $customer,array $input,bool $allowTest=false):array {
         $operation=LicensePolicy::installation((string)($input['operation_id']??''));$contact=[];foreach(['company'=>190,'phone'=>60,'comment'=>2000]as $key=>$limit){$contact[$key]=trim((string)($input[$key]??''));if(mb_strlen($contact[$key])>$limit||str_contains($contact[$key],"\0"))throw new InvalidArgumentException('Слишком длинные контактные данные.');}
         $renew=(int)($input['renewal_license_id']??0);
         $raw=['edition'=>strtolower((string)($input['edition']??'content')),'term'=>(string)($input['term']??'annual'),'modules'=>self::strings($input['modules']??[]),'services'=>self::strings($input['services']??[]),'domain'=>strtolower(rtrim(trim((string)($input['domain']??'')),'.')),'renewal'=>$renew,'services_only'=>!empty($input['services_only']),'contact'=>$contact];
+        $online=($input['billing']??'invoice')==='api';
+        if($online)$raw['billing']='api';
         $hash=hash('sha256',json_encode($raw,JSON_THROW_ON_ERROR));
         $existing=$this->db->one('SELECT order_id,request_hash FROM byp_commerce_orders WHERE customer_id=? AND operation_id=?',[$customer,$operation]);
         if($existing){if(!hash_equals($existing['request_hash'],$hash))throw new RuntimeException('Этот запрос уже создал другой заказ. Откройте его в кабинете или начните новый.');$this->invoices->automatic((int)$existing['order_id']);return $this->view((int)$existing['order_id'],$customer);}
@@ -67,6 +93,13 @@ final class CommerceOrders {
             : PublicFunnel::orderSource($input['comparison_source'] ?? null);
         $domain=trim((string)($quote['domain']??$input['domain']??''));$domain=$quote['kind']==='inquiry'&&$domain===''?'Домен не указан':LicensePolicy::domain($domain);
 
+        $billing=['billing'=>'invoice'];
+        if($online){
+            $settings=$this->settings->get();
+            if(!$this->checkoutAvailable($allowTest)||($quote['services']&&!$this->invoices->bank->get()['enabled'])||($renew&&$settings['mode']==='test'))
+                throw new RuntimeException('Онлайн-оплата недоступна. Выберите счёт или повторите позже.');
+            $billing=['billing'=>'api','shop'=>$settings['shop_id']];
+        }
         $pdo=$this->db->pdo();$pdo->beginTransaction();
         try{
             // Lock the customer to serialize two tabs using the same operation token.
@@ -74,13 +107,14 @@ final class CommerceOrders {
             $old=$this->db->one('SELECT order_id,request_hash FROM byp_commerce_orders WHERE customer_id=? AND operation_id=?',[$customer,$operation]);
             if($old){if(!hash_equals($old['request_hash'],$hash))throw new RuntimeException('Этот запрос уже создал другой заказ. Откройте его в кабинете или начните новый.');$pdo->commit();$this->invoices->automatic((int)$old['order_id']);return $this->view((int)$old['order_id'],$customer);}
             $id=$this->db->insert('INSERT INTO byp_customer_orders(customer_id,edition,modules,domain,license_term,status,created_at) VALUES(?,?,?,?,?,"pending",NOW())',[$customer,$quote['edition'],json_encode($quote['modules']),$domain,$quote['term']]);
-            $this->db->execute('INSERT INTO byp_commerce_orders(order_id,public_id,customer_id,operation_id,request_hash,kind,amount_minor,items_json,contact_json,renewal_license_id,fulfillment_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW())',[$id,bin2hex(random_bytes(16)),$customer,$operation,$hash,$quote['kind'],$quote['amount_minor'],json_encode(['billing'=>'invoice','items'=>$quote['items'],'services'=>$quote['services']],JSON_UNESCAPED_UNICODE),json_encode($contact,JSON_UNESCAPED_UNICODE),$renew?:null,$quote['kind']==='inquiry'?'not_needed':'pending']);
+            $this->db->execute('INSERT INTO byp_commerce_orders(order_id,public_id,customer_id,operation_id,request_hash,kind,amount_minor,items_json,contact_json,renewal_license_id,fulfillment_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW())',[$id,bin2hex(random_bytes(16)),$customer,$operation,$hash,$quote['kind'],$quote['amount_minor'],json_encode($billing+['items'=>$quote['items'],'services'=>$quote['services']],JSON_UNESCAPED_UNICODE),json_encode($contact,JSON_UNESCAPED_UNICODE),$renew?:null,$quote['kind']==='inquiry'?'not_needed':'pending']);
             if ($source !== null) {
                 $this->db->execute(
                     'INSERT INTO byp_commerce_order_sources (order_id,edition,license_term,locale,comparison_path) VALUES (?,?,?,?,?)',
                     [$id, $source['edition'], $source['term'], $source['locale'], $source['path']]
                 );
             }
+            if($online)$this->db->execute('UPDATE byp_commerce_orders SET mode=? WHERE order_id=?',[$settings['mode'],$id]);
             CommerceLegal::record($this->db,$customer,$id);$order=$this->row($id);$this->notifications->event($order,'created');$pdo->commit();$this->invoices->automatic($id);return $this->view($id,$customer);
         }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
     }
@@ -88,7 +122,12 @@ final class CommerceOrders {
         $sql='SELECT o.*,d.* FROM byp_customer_orders o JOIN byp_commerce_orders d ON d.order_id=o.id WHERE o.id=?';$params=[$id];if($customer!==null){$sql.=' AND o.customer_id=?';$params[]=$customer;}if($lock)$sql.=' FOR UPDATE';$row=$this->db->one($sql,$params);if(!$row)throw new RuntimeException('Заказ не найден.');return $row;
     }
     public function view(int $id,?int $customer=null):array {
-        $r=$this->row($id,$customer);$result=array_intersect_key($r,array_flip(['id','edition','domain','license_term','kind','amount_minor','currency','payment_state','fulfillment_state','fulfillment_error','paid_at','fulfilled_at','created_at','mode','renewed_until','renewal_license_id']));$result['items']=json_decode($r['items_json'],true);$result['modules']=json_decode($r['modules'],true);
+        $r=$this->row($id,$customer);$result=array_intersect_key($r,array_flip(['id','edition','domain','license_term','kind','amount_minor','currency','payment_state','fulfillment_state','fulfillment_error','paid_at','fulfilled_at','created_at','mode','renewed_until','renewal_license_id']));$result['items']=json_decode($r['items_json'],true);
+        if(self::online($r)){
+            $settings=$this->settings->get();
+            $result['checkout_enabled']=$settings['payments_enabled']&&$settings['mode']===$r['mode']&&$settings['shop_id']===($result['items']['shop']??null)&&$this->settings->workerStatus()['healthy'];
+        }
+        unset($result['items']['shop']);$result['modules']=json_decode($r['modules'],true);
         $result['attempt']=$r['active_attempt_id']?$this->db->one('SELECT id,provider_id,state,confirmation_url,last_error,created_at FROM byp_payment_attempts WHERE id=?',[$r['active_attempt_id']]):null;
         $result['purchase_url']=$r['kind']==='purchase'&&$r['fulfillment_state']==='ready'&&!CommerceAccess::orderDenied($this->db->pdo(),$id)?'/account/purchase.php?id='.$id:null;
         $result['invoice']=$this->invoices->view($id);$result['manual_payment']=$this->db->one('SELECT source,amount_minor,paid_on,created_at FROM byp_commerce_manual_payments WHERE order_id=?',[$id]);
@@ -104,12 +143,15 @@ final class CommerceOrders {
         }return $data;
     }
     public function pay(int $id,int $customer,bool $allowTest):array {
-        if($this->invoices->latest($id)||(json_decode($this->row($id,$customer)['items_json'],true)['billing']??'')==='invoice')throw new RuntimeException('Заказ оплачивается по выставленному счёту. ЮKassa доступна по дополнительной ссылке в нём.');
-        $s=$this->settings->get();if(!$s['payments_enabled'])throw new RuntimeException('Онлайн-оплата пока не подключена. Заказ сохранён в кабинете.');if(!$this->available($allowTest)&&$s['mode']!=='test')throw new RuntimeException('Оплата временно недоступна: фоновая обработка остановлена. Заказ сохранён, повторите позже.');if($s['mode']==='test'&&!$allowTest)throw new RuntimeException('Магазин проходит тестирование. Онлайн-оплата покупателям пока недоступна.');
+
+        $s=$this->settings->get();if(!$s['payments_enabled'])throw new RuntimeException('Онлайн-оплата пока не подключена. Заказ сохранён в кабинете.');if(!$this->available($allowTest)&&($s['mode']!=='test'||self::online($this->row($id,$customer))))throw new RuntimeException('Оплата временно недоступна: фоновая обработка остановлена. Заказ сохранён, повторите позже.');if($s['mode']==='test'&&!$allowTest)throw new RuntimeException('Магазин проходит тестирование. Онлайн-оплата покупателям пока недоступна.');
         $pdo=$this->db->pdo();$pdo->beginTransaction();
         try {
-            $order=$this->row($id,$customer,true);if(!CommerceLegal::accepted($this->db,$id))throw new RuntimeException('Перед оплатой подтвердите условия покупки и согласие на обработку данных.');if($order['kind']==='renewal'&&$s['mode']==='test')throw new RuntimeException('Тестовый платёж не может продлевать действующую лицензию.');if($order['kind']==='inquiry')throw new RuntimeException('Стоимость услуг требует согласования. Заявка передана владельцу.');
-            if($order['payment_state']==='paid'){$pdo->commit();return $this->view($id,$customer);}if($order['kind']==='renewal')$this->renewal($customer,(int)$order['renewal_license_id']);
+            $order=$this->row($id,$customer,true);
+            if($order['payment_state']==='paid'){$pdo->commit();return $this->view($id,$customer);}
+            $this->checkCheckout($order,$s);
+            if(!CommerceLegal::accepted($this->db,$id))throw new RuntimeException('Перед оплатой подтвердите условия покупки и согласие на обработку данных.');if($order['kind']==='renewal'&&$s['mode']==='test')throw new RuntimeException('Тестовый платёж не может продлевать действующую лицензию.');if($order['kind']==='inquiry')throw new RuntimeException('Стоимость услуг требует согласования. Заявка передана владельцу.');
+            if($order['kind']==='renewal')$this->renewal($customer,(int)$order['renewal_license_id']);
             $attempt=$order['active_attempt_id']?$this->db->one('SELECT *,TIMESTAMPDIFF(SECOND,created_at,NOW()) AS age_seconds FROM byp_payment_attempts WHERE id=? FOR UPDATE',[$order['active_attempt_id']]):null;
             if($attempt&&!in_array($attempt['state'],['canceled','error'],true)){
                 if($attempt['provider_id']&&$attempt['confirmation_url']){$pdo->commit();return $this->view($id,$customer);}
@@ -131,10 +173,12 @@ final class CommerceOrders {
         $url=null;if(!empty($payment['confirmation']['confirmation_url']))$url=(new PaymentGateway($this->settings->get(),$this->config))->confirmation($payment['confirmation']['confirmation_url']);
         $pdo=$this->db->pdo();$pdo->beginTransaction();try{
             $current=$this->row((int)$order['id'],null,true);$saved=$this->db->one('SELECT *,TIMESTAMPDIFF(SECOND,created_at,NOW()) AS age_seconds FROM byp_payment_attempts WHERE id=? FOR UPDATE',[$attempt['id']]);if($saved['provider_id']&&$saved['provider_id']!==$provider)throw new RuntimeException('Запрос связан с другим платежом.');
+            if($saved['state']==='canceled'&&$state!=='canceled')throw new RuntimeException('Статус отменённого платежа изменился. Нужна сверка.');
             if($saved['state']==='succeeded'&&$state!=='succeeded')throw new RuntimeException('Получено противоречивое состояние оплаченного заказа.');
             $this->db->execute('UPDATE byp_payment_attempts SET provider_id=?,state=?,confirmation_url=COALESCE(?,confirmation_url),checked_at=NOW(),last_error=NULL WHERE id=?',[$provider,$state,$url,$attempt['id']]);
             if($state==='succeeded'&&$current['payment_state']!=='paid'){
                 if($current['active_attempt_id']!==$attempt['id'])throw new RuntimeException('Оплачен неактуальный платёж. Нужна ручная сверка владельцем.');
+                if(self::online($current))$this->db->execute('UPDATE byp_commerce_invoices SET state="paid" WHERE order_id=? AND state="issued"',[$order['id']]);
                 $this->db->execute('UPDATE byp_commerce_orders SET payment_state="paid",paid_at=NOW(),updated_at=NOW() WHERE order_id=?',[$order['id']]);$this->db->execute('UPDATE byp_customer_orders SET status="paid" WHERE id=?',[$order['id']]);$this->db->execute('INSERT IGNORE INTO byp_commerce_receipts(order_id,sale_state,updated_at) VALUES(?,?,NOW())',[$order['id'],$this->settings->get()['receipt_mode']==='npd_manual'?'required':'provider']);$this->notifications->event($current,'paid');
             }elseif($state==='canceled'&&$current['payment_state']!=='paid'&&$current['active_attempt_id']===$attempt['id']){$this->db->execute('UPDATE byp_commerce_orders SET payment_state="canceled",updated_at=NOW() WHERE order_id=?',[$order['id']]);$this->notifications->event($current,'canceled');}
             $pdo->commit();
@@ -143,7 +187,7 @@ final class CommerceOrders {
     public function sync(int $id,?int $customer=null,?string $provider=null):array {
         $order=$this->row($id,$customer);if(!$order['active_attempt_id'])return $this->view($id,$customer);
         $attempt=$this->db->one('SELECT * FROM byp_payment_attempts WHERE id=?',[$order['active_attempt_id']]);$provider=$provider?:$attempt['provider_id'];if(!$provider)return $this->view($id,$customer);
-        $s=$this->settings->get();if($s['shop_id']!==$attempt['shop_id'])throw new RuntimeException('Нужны настройки магазина исходного платежа.');
+        $s=$this->settings->get();if($s['mode']!==$attempt['mode']||$s['shop_id']!==$attempt['shop_id'])throw new RuntimeException('Нужны настройки магазина исходного платежа.');
         $this->apply($attempt,(new PaymentGateway($s,$this->config))->request('GET','payments/'.PaymentGateway::id($provider)));return $this->view($id,$customer);
     }
     public function webhook(array $input):void {

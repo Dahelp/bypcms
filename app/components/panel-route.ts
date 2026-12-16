@@ -22,7 +22,7 @@ export function ownerSectionRoute(query: URLSearchParams): {section:string;setti
 }
 
 export function commerceSettingsPayload(view:CommerceView,settings:Record<string,string|number|boolean>,secrets:{shop_secret:string;smtp_password:string}) {
-  const keys=view==="payment-settings"?["payments_enabled","mode","shop_id","receipt_mode","npd_manual_confirmed","vat_code","tax_system_code","payment_subject","payment_mode","clear_shop_secret"]:["smtp_enabled","smtp_host","smtp_port","smtp_security","smtp_user","from_email","from_name","owner_email","clear_smtp_password"];
+  const keys=view==="payment-settings"?["payments_enabled","checkout_enabled","mode","shop_id","receipt_mode","npd_manual_confirmed","vat_code","tax_system_code","payment_subject","payment_mode","clear_shop_secret"]:["smtp_enabled","smtp_host","smtp_port","smtp_security","smtp_user","from_email","from_name","owner_email","clear_smtp_password"];
   const payload:Record<string,string|number|boolean>={};
   for(const key of keys)if(Object.hasOwn(settings,key))payload[key]=settings[key];
   if(view==="payment-settings")payload.shop_secret=secrets.shop_secret;

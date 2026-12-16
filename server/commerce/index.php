@@ -11,14 +11,14 @@ if((int)($_SERVER['CONTENT_LENGTH']??0)>32768)Response::error('Слишком б
 $input=byp_input();$_SESSION['customer_csrf']??=bin2hex(random_bytes(32));
 try {
     $commerce=new CommerceOrders($db,$config,BYPCMS_ROOT);$user=$auth->user();$owner=$user&&$user['role']==='owner';$customer=empty($_SESSION['customer_id'])?null:$db->one('SELECT id,name,email FROM byp_customer_accounts WHERE id=?',[(int)$_SESSION['customer_id']]);$settings=$commerce->settings->get();$refunds=new CommerceRefunds($db,$config,$commerce);
-    $allowTest=$owner||!empty($config['app']['debug']);$available=$commerce->available($allowTest);
+    $allowTest=$owner||(!empty($config['app']['debug'])&&in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true)&&in_array(parse_url($config['app']['url']??'',PHP_URL_HOST),['localhost','127.0.0.1','[::1]'],true));$available=$commerce->available($allowTest);
     $allowTracking=($_SERVER['HTTP_DNT']??'')!=='1'&&($_SERVER['HTTP_SEC_GPC']??'')!=='1';
     if($action==='bootstrap'&&$method==='GET'){
         $pending=null;
         if(!$customer&&!empty($_GET['checkout'])&&!empty($_SESSION['checkout_email_binding'])&&$settings['smtp_enabled']){
             $pending=(new CheckoutEmail($db,$commerce,$config,BYPCMS_ROOT))->pending((string)$_GET['checkout'],$_SESSION['checkout_email_binding']);
         }
-        Response::ok(['customer'=>$customer,'csrf'=>$_SESSION['customer_csrf'],'catalog'=>$commerce->catalog(),'bank_available'=>$commerce->invoices->bank->get()['enabled'],'payments_available'=>$available,'test_mode'=>$settings['mode']==='test','legal'=>CommerceLegal::info(),'renewal_quote'=>$customer&&!empty($_GET['renewal'])?$commerce->renewalQuote((int)$customer['id'],(int)$_GET['renewal']):null,'checkout_email_available'=>$settings['smtp_enabled'],'checkout_email_pending'=>$pending]);
+        Response::ok(['customer'=>$customer,'csrf'=>$_SESSION['customer_csrf'],'catalog'=>$commerce->catalog(),'checkout_available'=>$commerce->checkoutAvailable($allowTest),'bank_available'=>$commerce->invoices->bank->get()['enabled'],'payments_available'=>$available,'test_mode'=>$settings['mode']==='test','legal'=>CommerceLegal::info(),'renewal_quote'=>$customer&&!empty($_GET['renewal'])?$commerce->renewalQuote((int)$customer['id'],(int)$_GET['renewal']):null,'checkout_email_available'=>$settings['smtp_enabled'],'checkout_email_pending'=>$pending]);
     }
     if(in_array($action,['checkout.email.request','checkout.email.verify'],true)){
         if($method!=='POST')Response::error('Требуется POST',405);
@@ -63,14 +63,17 @@ try {
             $mailParts=[];$mailParams=[];if($query!==''){$mailParts[]='(o.recipient LIKE ? OR o.subject LIKE ?)';$mailParams=['%'.$query.'%','%'.$query.'%'];}
             $mailFilter=(string)($_GET['mail_state']??'');if($mailFilter!==''&&!in_array($mailFilter,['pending','retry','sending','accepted','failed','uncertain','superseded','canceled'],true))throw new InvalidArgumentException('Неизвестный фильтр писем.');if($mailFilter!==''){$mailParts[]='o.state=?';$mailParams[]=$mailFilter;}$mailOrder=max(0,(int)($_GET['mail_order']??0));if($mailOrder){$mailParts[]='o.order_id=?';$mailParams[]=$mailOrder;}$mailWhere=$mailParts?' WHERE '.implode(' AND ',$mailParts):'';
             $rows = $db->all(
-                'SELECT o.id,o.edition,o.domain,o.license_term,c.name,c.email,d.kind,d.amount_minor,d.payment_state,
+                'SELECT o.id,o.edition,o.domain,o.license_term,c.name,c.email,d.items_json,d.kind,d.amount_minor,d.payment_state,
                     d.fulfillment_state,d.fulfillment_error,d.mode,d.created_at,d.active_attempt_id,
                     s.edition AS comparison_edition,s.license_term AS comparison_term,
                     s.locale AS comparison_locale,s.comparison_path'
                 .$orderTables.$where.' ORDER BY o.id '.($comparisonOnly ? 'ASC' : 'DESC').' LIMIT 20 OFFSET '.$offset,
                 $params
             );
-            foreach($rows as &$row){$row['invoice']=$commerce->invoices->view((int)$row['id']);$row['manual_payment']=$db->one('SELECT source,paid_on FROM byp_commerce_manual_payments WHERE order_id=?',[$row['id']]);$row['refunds']=$refunds->summary((int)$row['id']);$row['receipt']=$db->one('SELECT sale_state,sale_url,refund_state,refund_note FROM byp_commerce_receipts WHERE order_id=?',[$row['id']]);$row['attempt']=$row['active_attempt_id']?$db->one('SELECT id,provider_id,state,last_error,created_at FROM byp_payment_attempts WHERE id=?',[$row['active_attempt_id']]):null;}unset($row);
+            foreach($rows as &$row){
+                $row['billing']=json_decode($row['items_json'],true)['billing']??'legacy';
+                unset($row['items_json']);
+                $row['invoice']=$commerce->invoices->view((int)$row['id']);$row['manual_payment']=$db->one('SELECT source,paid_on FROM byp_commerce_manual_payments WHERE order_id=?',[$row['id']]);$row['refunds']=$refunds->summary((int)$row['id']);$row['receipt']=$db->one('SELECT sale_state,sale_url,refund_state,refund_note FROM byp_commerce_receipts WHERE order_id=?',[$row['id']]);$row['attempt']=$row['active_attempt_id']?$db->one('SELECT id,provider_id,state,last_error,created_at FROM byp_payment_attempts WHERE id=?',[$row['active_attempt_id']]):null;}unset($row);
             Response::ok(['bank_settings'=>$commerce->invoices->bank->public(),'settings'=>$commerce->settings->public(),'orders'=>$rows,'page'=>$page,'query'=>$query,'comparison_only'=>$comparisonOnly,'total'=>(int)$db->one('SELECT COUNT(*) AS total'.$orderTables.$where,$params)['total'],'mail_summary'=>$commerce->notifications->summary(),'mail_filter'=>$mailFilter,'mail_order'=>$mailOrder,'mail_page'=>$mailPage,'mail_total'=>(int)$db->one('SELECT COUNT(*) AS total FROM byp_notification_outbox o'.$mailWhere,$mailParams)['total'],'outbox'=>$db->all('SELECT o.id,o.order_id,o.recipient,o.subject,o.state,o.attempts,o.last_error,o.created_at,o.accepted_at,o.next_attempt_at,m.template_key,m.template_version,m.audience,m.parent_id FROM byp_notification_outbox o LEFT JOIN byp_mail_metadata m ON m.mail_id=o.id'.$mailWhere.' ORDER BY o.id DESC LIMIT 40 OFFSET '.$mailOffset,$mailParams),'worker'=>$commerce->settings->workerStatus(),'worker_command'=>'/bin/sh '.escapeshellarg(BYPCMS_ROOT.'/_core/commerce-worker.sh').' >/dev/null','webhook_url'=>rtrim($config['app']['url'],'/').'/commerce/index.php?action=webhook']);
         }
         if($action==='owner.mail'&&$method==='GET')Response::ok(['mail'=>$commerce->notifications->detail((int)($_GET['id']??0))]);
@@ -81,8 +84,8 @@ try {
         if($action==='owner.invoice.issue'){$id=(int)($input['id']??0);$r=$commerce->invoices->issue($id,(int)$user['id'],$input);byp_audit($db,$user,'commerce.invoice.issue','purchase',$id,['invoice_id'=>$r['id']]);Response::ok(['invoice'=>$r]);}
         if($action==='owner.invoice.cancel'){$id=(int)($input['id']??0);$commerce->invoices->cancel($id,(int)($input['invoice_id']??0),(string)($input['reason']??''));byp_audit($db,$user,'commerce.invoice.cancel','purchase',$id,['invoice_id'=>$input['invoice_id']??0]);Response::ok();}
         if($action==='owner.invoice.confirm'){$id=(int)($input['id']??0);$r=$commerce->invoices->confirm($id,(int)$user['id'],$input);byp_audit($db,$user,'commerce.invoice.confirm','purchase',$id,['invoice_id'=>$input['invoice_id']??0]);Response::ok(['order'=>$r]);}
-        if($action==='owner.settings'){$saved=$commerce->settings->save($input,$db);byp_audit($db,$user,'commerce.settings','commerce',null,array_intersect_key($saved,array_flip(['payments_enabled','mode','smtp_enabled'])));Response::ok(['settings'=>$saved]);}
-        if($action==='owner.gateway.test'){(new PaymentGateway($settings,$config))->request('GET','payments');Response::ok(['message'=>'ЮKassa приняла настройки подключения. Платёж не создавался.']);}
+        if($action==='owner.settings'){$saved=$commerce->settings->save($input,$db);byp_audit($db,$user,'commerce.settings','commerce',null,array_intersect_key($saved,array_flip(['payments_enabled','checkout_enabled','mode','smtp_enabled'])));Response::ok(['settings'=>$saved]);}
+        if($action==='owner.gateway.test'){(new PaymentGateway($settings,$config))->checkShop();Response::ok(['message'=>'ЮKassa приняла настройки подключения. Платёж не создавался.']);}
         if($action==='owner.mail.process'){ignore_user_abort(true);@set_time_limit(90);Response::ok(['result'=>$commerce->notifications->process(3)]);}
         if($action==='owner.mail.test'){
             if(!$settings['smtp_enabled'])throw new InvalidArgumentException('Сначала сохраните и включите SMTP.');
@@ -124,7 +127,7 @@ try {
         if (!$allowTracking) {
             unset($input['comparison_source']);
         }
-        Response::ok(['order' => $commerce->create($customerId, $input)]);
+        Response::ok(['order' => $commerce->create($customerId, $input,$allowTest)]);
     }
     $id=(int)($input['id']??$_GET['id']??0);
     if($action==='order'&&$method==='GET')Response::ok(['order'=>$commerce->view($id,$customerId),'payments_available'=>$available]);

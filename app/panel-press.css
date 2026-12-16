@@ -1,0 +1,263 @@
+/* Public templates and previews keep their own theme. */
+.issueLogin,.panelSessionGate.panelSessionGate,main:has(>#press-menu){
+ --paper:#f8f5ee;--ink:#291d32;--rust:#ab321c;--peach:#ffc7a6;--rule:#291d3236;
+ --panel-bg:var(--paper);--panel-border:#d8d1ca;--panel-text:var(--ink);--panel-secondary:#625b64;
+ min-height:100dvh;background:var(--paper)!important;color:var(--ink);font:16px/1.5 golos-text,sans-serif;
+}
+.issueLogin{display:grid;grid-template-columns:52% 38%;column-gap:10%;align-items:center;padding:56px max(6vw,(100vw - 1260px)/2);overflow-x:clip}
+.issueLogin h1{font:500 clamp(54px,6.6vw,102px)/1.08 literata,serif;letter-spacing:-.055em;margin:52px 0 26px}
+.issueLogin h1 em{display:block;color:var(--rust);font:400 1.15em/.95 Marck,literata,serif;transform:rotate(-4deg);width:fit-content}
+.issueLogin section>p{max-width:38ch;font-size:19px}
+.issueBrand,.panelSessionGate .panelSessionBrand,.pressMenuToggle{display:flex;align-items:center;gap:7px;font:750 24px literata,serif;letter-spacing:-.055em;color:var(--ink);text-decoration:none}
+:is(.issueBrand,.panelSessionBrand,.pressMenuToggle) :is(svg,b){color:var(--rust)}
+.issueChoices{display:flex;justify-content:space-between;margin:56px 0 0;padding:0;min-width:0;border:none}
+.issueChoices legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.issueChoices label{width:28%;position:relative;text-align:center;cursor:pointer}
+.issueChoices input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;z-index:1;margin:0}
+.issueChoices span{display:block;aspect-ratio:2/3;background:center/cover;box-shadow:2px 6px 15px #291d3240;transform:rotate(-5deg);margin:0 auto 20px;max-width:164px}
+.issueChoices label:nth-child(odd) span{transform:rotate(5deg)}
+.issueChoices input:checked+span{transform:translateY(-13px);outline:2px solid var(--rust);outline-offset:5px}
+.issueChoices input:checked~b{color:var(--rust)}
+.issueChoices input:focus-visible~b{outline:2px solid var(--rust);outline-offset:4px}
+.issueLogin form,.panelSessionGate.panelSessionGate>section{position:relative;isolation:isolate;padding:clamp(26px,3.2vw,52px);background:#fffaf0;border:0;border-radius:0;box-shadow:0 10px 24px #291d3220}
+.issueLogin form:before,.panelSessionGate.panelSessionGate>section:before{content:"";position:absolute;inset:0;background:#ffc7a6;transform:rotate(4deg);z-index:-2}
+.issueLogin form:after,.panelSessionGate.panelSessionGate>section:after{content:"";position:absolute;inset:0;background:#fffcf6;box-shadow:0 6px 18px #291d321f;z-index:-1}
+.issueLogin h2,.panelSessionGate.panelSessionGate h1{font:500 clamp(30px,3vw,46px)/1.17 literata,serif;letter-spacing:-.045em;margin:8px 0}
+.issueCaption small,.panelSessionBrand small,.pressMenuToggle small{font:600 13px golos-text,sans-serif;color:var(--rust);letter-spacing:.04em}
+.issueLogin form p,.panelSessionGate.panelSessionGate p{font-size:15px;color:#625b64;margin:12px 0}
+.issueLogin form a{color:inherit;text-decoration:underline;text-underline-offset:4px}
+.issueLogin form label,.panelSessionGate.panelSessionGate label{display:grid;gap:6px;margin:18px 0;font-weight:500}
+.issueLogin form input,.panelSessionGate.panelSessionGate input{background:#fff;color:inherit;font:inherit;width:100%;min-width:0;padding:12px;border:1px solid #857880;border-radius:3px}
+.issueLogin form button,.panelSessionGate.panelSessionGate button{font:600 16px golos-text,sans-serif;color:white;background:var(--rust);border:0;border-radius:4px;width:100%;padding:14px;cursor:pointer}
+.issueLogin form button:hover,.panelSessionGate.panelSessionGate button:hover{background:var(--ink)}
+.issueLogin form [role=alert],.panelSessionGate.panelSessionGate [role=alert]{color:var(--rust)}
+main:has(>#press-menu) :is(button,input,select,textarea,.panelTable,.workspaceNotifications,.realWorkspace,.cmsMain,.ownerMain){font-family:golos-text,sans-serif!important}
+main:has(>#press-menu) :is(.realWorkspace,.ownerMain,.cmsMain,.realContent,.ownerContent){background:var(--paper)!important;color:var(--ink)}
+main:has(>#press-menu) :is(.realTopbar,.ownerMain>header,.cmsTopbar){position:sticky;top:0;z-index:15;background:#f8f5eef7!important;border-bottom:1px solid var(--rule)!important;box-shadow:none}
+main:has(>#press-menu) :is(.ownerHeading,.cmsHeading,.realPageHeading) h1{font:500 clamp(34px,3.6vw,58px)/1.14 literata,serif!important;letter-spacing:-.045em!important;color:var(--ink)!important}
+main:has(>#press-menu) :is(.ownerHeading,.cmsHeading,.realPageHeading) :is(small,div>p:first-child){color:var(--rust)!important;letter-spacing:.045em;font-size:12px}
+main:has(>#press-menu) :is(.realContent,.ownerContent,.cmsMain) h2:not(.sitePreview *){font:500 clamp(21px,1.8vw,30px)/1.24 literata,serif;letter-spacing:-.035em;color:var(--ink)}
+main:has(>#press-menu) :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range],[type=color]){border-radius:4px}
+main:has(>#press-menu) :is(input[type=checkbox],input[type=radio]){accent-color:var(--rust)!important}
+main:has(>#press-menu) :is(.openSite,.panelLinkButton,.panelActionTrigger,.panelPagination a,.panelBulkControls select,.notificationTrigger){border-radius:4px!important;color:var(--ink)!important;border-color:var(--rule)!important;background:#fffdf9!important}
+main:has(>#press-menu) :is(.panelPrimaryLink,.panelBulkApply,.editorHeader .primary,.saveButton,.clientForm button[type=submit],.workspaceEditorForm button[type=submit],.panelRowForm button[type=submit]){background:var(--rust)!important;border-color:var(--rust)!important;color:white!important;border-radius:4px!important}
+main:has(>#press-menu) :is(.panelPrimaryLink,.panelBulkApply,.editorHeader .primary,.saveButton):enabled:hover,main:has(>#press-menu) a.panelPrimaryLink:hover{background:var(--ink)!important}
+main:has(>#press-menu) .editionTabs{background:none!important;gap:10px;padding:0!important}
+main:has(>#press-menu) .editionTabs a{color:var(--ink)!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;border:0!important;border-bottom:2px solid transparent!important;padding:12px 6px!important}
+main:has(>#press-menu) .editionTabs a.active{color:var(--rust)!important;border-bottom-color:currentColor!important}
+.pressMenuToggle{display:none}
+#press-menu.workspaceMenu{background:#291d32!important;color:var(--paper)!important;font-family:golos-text,sans-serif!important;scrollbar-color:#78697c transparent;scrollbar-width:thin}
+#press-menu .workspaceMenuBrand{color:var(--paper)!important;gap:7px}
+#press-menu .workspaceMenuBrand svg{color:var(--peach);flex:none}
+#press-menu .workspaceMenuBrand>span{font:750 22px literata,serif!important;color:var(--paper)!important;letter-spacing:-.05em}
+#press-menu .workspaceMenuBrand :is(b,i){background:none!important;color:var(--peach)!important;font-family:inherit!important}
+#press-menu .workspaceMenuBrand span b{display:inline!important;font:inherit!important}
+#press-menu nav :is(a,button){border-radius:3px!important;font:450 15px golos-text,sans-serif!important;color:#f8f5ee!important}
+#press-menu nav :is(a,button):hover{background:#ffffff16!important}
+#press-menu nav .active{color:#291d32!important;background:#ffc7a6!important;box-shadow:none!important}
+#press-menu nav .active :is(i,svg,span){color:inherit!important}
+#press-menu nav .active:before{display:none!important}
+#press-menu .workspaceMenuGroup{color:#d2c2d4!important;letter-spacing:.08em}
+#press-menu :is(.workspaceMenuStatus,.projectBadge){background:none!important;border-radius:0!important;color:var(--paper)!important;border:0!important;border-top:1px solid #ffffff36!important}
+#press-menu .workspaceMenuStatus :is(small,span),#press-menu .workspaceMenuExit{color:#e8dfe8!important}
+#press-menu .projectBadge>span,main:has(>#press-menu) :is(.ownerAvatar,.projectBadge>span){background:#ffc7a6!important;color:#291d32!important}
+main:has(>#press-menu) :is(.panelTable,.fieldCard,.sideCard,.editorFormSurface,.clientSurface,.dataPanel,.ownerTable,.buildBlock,.buildSummary,.recentPanel,.licenseCard,.siteSettingsForm,.performanceWidget,.attentionWidget,.recentWidget){border-radius:3px!important;background:#fffdf9!important;border-color:var(--rule)!important;box-shadow:none!important}
+main:has(>#press-menu) .panelTable{font:14px/1.45 golos-text,sans-serif;color:var(--ink)}
+main:has(>#press-menu) .panelTable :is(th,.panelSelectionBar){background:#f1ebe2!important;color:#45374a!important}
+main:has(>#press-menu) .panelTable td{border-color:var(--rule)!important}
+main:has(>#press-menu) .panelTable tr:hover td{background:#fff6ea!important}
+main:has(>#press-menu) .panelTable tr[data-selected] td{background:#ffe5d4!important}
+main:has(>#press-menu) .panelTable tr[data-selected] td:first-child{box-shadow:inset 4px 0 var(--rust)}
+main:has(>#press-menu) .panelTable:has([data-selected]) .panelSelectionBar{background:#ffc7a6!important;color:var(--ink)!important}
+main:has(>#press-menu) .panelTable a:not(.panelPrimaryLink){color:var(--ink)!important}
+main:has(>#press-menu) .panelTable a:hover{text-decoration:underline;text-underline-offset:3px}
+:is(.issueLogin,.panelSessionGate,main:has(>#press-menu)) :focus-visible{outline:3px solid #ab321c!important;outline-offset:3px}
+#press-menu.workspaceMenu :focus-visible{outline-color:#ffc7a6!important}
+main:has(>#press-menu) :is(.dashboardWidgets,.ownerKpis,.metrics){gap:0!important;border-block:1px solid var(--ink);padding:16px 0;margin:20px 0 32px}
+main:has(>#press-menu) :is(.dashboardWidgets,.ownerKpis,.metrics)>:is(article,a,div){min-height:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:none!important;border-left:1px solid var(--rule)!important;padding:10px 18px!important}
+main:has(>#press-menu) :is(.dashboardWidgets,.ownerKpis,.metrics)>:first-child{border:0!important}
+main:has(>#press-menu) :is(.dashboardWidgets,.ownerKpis,.metrics) strong{font:500 clamp(23px,2.4vw,36px)/1.22 literata,serif!important;letter-spacing:-.04em!important;color:var(--ink)!important;font-variant-numeric:tabular-nums}
+main:has(>#press-menu) :is(.dashboardWidgets,.ownerKpis,.metrics) :is(small,em,span:not(.kpiIcon)){color:#625b64!important}
+main:has(>#press-menu) :is(.kpiIcon,.healthRing,.licenseSymbol){color:var(--rust)!important;background:var(--peach)!important}
+main:has(>#press-menu) .healthBar{background:#291d32!important;border-radius:4px}
+main:has(>#press-menu) .dashboardWidgets:empty{display:none!important}
+main:has(>#press-menu) .attentionWidget .panelDashboardLink i{background:none!important;color:var(--rust)!important;font:500 22px literata,serif!important}
+main:has(>#press-menu) .attentionWidget .panelDashboardLink:hover{background:#ffdfca!important}
+main:has(>#press-menu) .moduleWidgetRow .panelDashboardLink{border-radius:3px!important;background:#fffaf0!important}
+main:has(>#press-menu) .realPageHeading a.panelDashboardLink{background:var(--rust)!important;color:white!important;border-radius:4px!important}
+main:has(>#press-menu) .trendProof{background:#fffaf1!important}
+.trendProof select{min-height:40px;font:inherit}
+.trendProof .trendReadout,.trendProof .trendTicks{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;color:#625b64}
+.trendProof .trendReadout{margin:18px 0 0}
+.trendProof .trendReadout b{font:500 24px literata,serif;letter-spacing:-.04em;color:#ab321c}
+.trendPlot{position:relative;margin:10px 6px 0;height:clamp(145px,13vw,230px)}
+.trendPlot svg,.trendPlot input{position:absolute;inset:0;width:100%!important;height:100%!important}
+.trendPlot input{opacity:0;cursor:crosshair;margin:0;padding:0;touch-action:pan-y}
+.trendPlot:focus-within{outline:2px solid #ab321c;outline-offset:6px}
+.trendPlot i{pointer-events:none;position:absolute;transform:translate(-50%,-50%);background:var(--rust);border:2px solid white;box-shadow:0 0 0 1px var(--rust);width:12px;height:12px;border-radius:50%}
+main:has(>#press-menu) .editionFile{display:flex;align-items:center;gap:6%;padding:5%;background:#ffdcc7!important;border:none!important}
+.editionFile .editionCover{flex:none;width:min(23%,180px);aspect-ratio:2/3;background:center/cover;transform:rotate(-6deg);box-shadow:1px 7px 14px #291d3235}
+.editionFile nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:16px}
+.editionFile nav a{min-height:44px;display:inline-flex;align-items:center;color:#291d32;text-decoration:underline;text-underline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ .issueChoices span,.issueLogin form:before,.editionCover{transition:transform .35s ease}
+ .issueChoices label:hover span,.editionFile:hover .editionCover{transform:translateY(-8px)}
+ .issueLogin form:focus-within:before{transform:rotate(-3deg)}
+ .trendPlot polyline{stroke-dasharray:1;animation:drawProof .68s ease-out}
+ .issueCaption,.panelBulkControls,.panelBulkConfirm,.demoNotice,.ownerToast,.panelActionMenu,.commandPalette,.editorFormSurface,.panelSessionGate form{animation:issueIn .25s ease-out}
+ .panelTable tr td{transition:background-color .15s,box-shadow .15s}
+ @keyframes drawProof{from{stroke-dashoffset:1}}
+ @keyframes issueIn{from{opacity:0;transform:translateY(6px)}}
+}
+@media(max-width:950px){
+ main:has(>#press-menu){display:block!important;padding:0!important}
+ main:has(>#press-menu) .pressMenuToggle{display:flex;position:sticky;z-index:31;top:0;width:100%;height:58px;background:#291d32;color:#fff;padding:0 18px;border:0;border-radius:0;cursor:pointer;font-size:21px}
+ .pressMenuToggle :is(svg,b,small){color:#ffc7a6}
+ .pressMenuToggle strong{margin-left:auto;font:500 15px golos-text,sans-serif;letter-spacing:0}
+ main:has(>#press-menu) .pressMenuToggle[aria-expanded=false]+#press-menu{display:none!important}
+ main:has(>#press-menu) #press-menu{position:fixed;inset:58px 0 auto;z-index:30;width:100%;height:calc(100dvh - 58px);padding:10px 18px 30px;overflow-y:auto;display:flex}
+ #press-menu .workspaceMenuBrand{display:none!important}
+ #press-menu :is(.workspaceMenuGroup,.workspaceMenuStatus,.workspaceMenuExit){display:block!important}
+ #press-menu .workspaceMenuExit{padding:12px!important;min-height:46px}
+ #press-menu nav{display:block!important;overflow:visible!important;flex:none!important}
+ #press-menu nav>div{width:auto!important}
+ #press-menu nav :is(a,button){justify-content:start!important;display:flex!important;width:100%!important;min-height:46px!important;height:auto!important;padding:10px!important;gap:14px}
+ #press-menu nav :is(a,button)>:is(span,em){display:block!important}
+ main:has(>#press-menu) :is(.realTopbar,.ownerMain>header,.cmsTopbar){top:58px}
+ body:has(.pressMenuToggle[aria-expanded=true]){overflow:hidden}
+ .issueLogin{display:block;padding:28px 6% 52px}
+ .issueLogin section,.issueLogin form{max-width:530px;margin:auto}
+ .issueLogin h1{font-size:clamp(40px,10.5vw,62px);margin:26px 0 16px}
+ .issueLogin h1 em{display:inline-block}
+ .issueLogin section>p{font-size:16px}
+ .issueChoices{margin:38px 0 32px;font-size:14px}
+ .issueChoices span{margin-bottom:10px}
+ .issueChoices input:checked+span{transform:translateY(-6px);outline-offset:3px}
+ .issueLogin form{padding:24px}
+}
+@media(max-width:650px){
+ main:has(>#press-menu) :is(.dashboardWidgets,.ownerKpis,.metrics){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:18px 0;padding:6px 0}
+ main:has(>#press-menu) :is(.dashboardWidgets,.ownerKpis,.metrics)>:is(article,a,div){padding:12px 8px!important;min-width:0!important;display:block!important}
+ main:has(>#press-menu) :is(.dashboardWidgets,.ownerKpis,.metrics)>:nth-child(odd){border:none!important}
+ main:has(>#press-menu) :is(.dashboardWidgets,.ownerKpis,.metrics) strong{font-size:21px!important;display:block}
+ main:has(>#press-menu) .kpiIcon{display:none!important}
+ main:has(>#press-menu) :is(.realPageHeading,.ownerHeading,.cmsHeading) h1{font-size:31px!important}
+ main:has(>#press-menu) .editionFile{display:block;padding:22px}
+ .editionFile .editionCover{float:right;margin:4px 6px 10px 16px}
+ main:has(>#press-menu) .realTopbar .editionTabs a{font-size:14px!important;padding:10px 4px!important}
+ main:has(>#press-menu) :is(input,textarea,select){font-size:16px}
+}
+
+main:has(>#press-menu) :is(.ownerMain,.ownerContent,.cmsMain,.ownerDashboard,.dashboardPanels,.ownerDashboard>*,.dashboardPanels>*,.ownerTable,.panelTable,.quickActions,.recentPanel,.realWorkspace,.realContent,.editorMain,.listToolbar){min-width:0!important;max-width:100%}
+main:has(>#press-menu) .ownerDashboard{grid-template-columns:minmax(0,1.5fr) minmax(240px,.55fr)}
+main:has(>#press-menu) .dashboardPanels{grid-template-columns:minmax(0,1.45fr) minmax(235px,.55fr)}
+main:has(>#press-menu) .quickActions a{grid-template-columns:42px minmax(0,1fr)}
+main:has(>#press-menu) .quickActions i{background:#ffdfca!important;color:#ab321c!important;border-radius:4px}
+main:has(>#press-menu) .quickActions a:hover{background:#fff1e6}
+main:has(>#press-menu) .quickActions{background:#fffaf0;border:1px solid var(--rule);border-radius:3px}
+main:has(>#press-menu) .editorTabs a[aria-current],main:has(>#press-menu) .editorTabs a.active{color:var(--rust)!important;border-bottom-color:var(--rust)!important}
+main:has(>#press-menu) .panelBulkApply:disabled{background:#745455!important;opacity:1!important;cursor:not-allowed}
+main:has(>#press-menu) .panelTable :is(.panelTableEmpty,.panelCellText){white-space:normal}
+@media(max-width:1100px){
+ main:has(>#press-menu) :is(.ownerDashboard,.dashboardPanels){grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:650px){
+ main:has(>#press-menu) :is(.ownerTable,.recentPanel,.dataPanel,.clientSurface,.recentWidget){padding:12px!important}
+ main:has(>#press-menu) :is(.ownerTable,.recentPanel,.dataPanel,.recentWidget)>header{flex-wrap:wrap;gap:12px}
+ main:has(>#press-menu) .pressMenuToggle small{color:#ffc7a6!important}
+ main:has(>#press-menu) .panelTable .panelTableScroll{overflow:auto}
+ main:has(>#press-menu) .ownerMain>header{gap:8px}
+ main:has(>#press-menu) .panelTable .panelBulkControls{flex-wrap:wrap;min-width:0;width:100%}
+ main:has(>#press-menu) .panelBulkControls select{min-width:0;max-width:100%}
+}
+
+@media(max-width:650px){
+ main:has(>#press-menu) .cmsTopbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px!important;gap:6px;min-height:54px!important}
+ main:has(>#press-menu) .cmsTopbar>div{min-width:0!important;gap:5px!important}
+ main:has(>#press-menu) .cmsTopbar>div:first-child{flex:1}
+ main:has(>#press-menu) .cmsTopbar>div:first-child :is(small,.projectBadge){display:none!important}
+ main:has(>#press-menu) .cmsTopbar>div:last-child>a{padding:10px 8px!important;white-space:nowrap;font-size:13px!important}
+ main:has(>#press-menu) .cmsTopbar>div:last-child{flex:none}
+ main:has(>#press-menu) .panelTable table:has(.panelTableEmpty){min-width:0!important;width:100%!important}
+ main:has(>#press-menu) .panelTable table:has(.panelTableEmpty) thead{display:none}
+ main:has(>#press-menu) .panelTable .panelTableEmpty{min-width:0!important;text-align:center;padding:22px 10px!important}
+ main:has(>#press-menu) .cmsContent{min-width:0}
+}
+main:has(>#press-menu) .cmsUser button{width:auto!important;padding:4px 8px!important;font:500 14px golos-text,sans-serif;color:#ffc7a6}
+main:has(>#press-menu) .cmsMain .licenseSymbol{color:#291d32!important}
+main:has(>#press-menu) .panelTable .panelSelectionBar{min-height:46px}
+main:has(>#press-menu) .dashboardWidgets small{font-weight:500}
+main:has(>#press-menu) .panelTable .panelBulkControls button{min-height:40px}
+@media(min-width:951px){
+ #press-menu .workspaceMenuBrand{padding-inline:4px!important;gap:6px!important}
+ #press-menu .workspaceMenuBrand>i{font-size:12px!important;margin-left:auto}
+}
+
+#press-menu nav a.active:hover,#press-menu nav a.active:focus-visible{background:#ffc7a6!important;color:#291d32!important}
+main:has(>#press-menu) .buildSummary{background:#ffcfb3!important;color:#291d32!important;border:none!important;box-shadow:0 6px 16px #291d3215!important}
+main:has(>#press-menu) .buildSummary :is(b,span,strong,p,small,li,h2){color:#291d32!important}
+main:has(>#press-menu) .buildSummary :is(li,div,strong){border-color:#291d3240}
+main:has(>#press-menu) .buildSummary>strong{font:500 22px literata,serif}
+main:has(>#press-menu) .buildSummary button{background:#ab321c!important;color:white!important}
+main:has(>#press-menu) .buildBlock>span{background:var(--ink);color:var(--peach);border-radius:3px}
+main:has(>#press-menu) :is(.editionSelect,.termSelect) button{background:#fffaf0!important;color:var(--ink)!important;border:1px solid var(--rule)!important;border-radius:4px!important}
+main:has(>#press-menu) :is(.editionSelect,.termSelect) button.active,main:has(>#press-menu) .buildModules label.included{border-color:var(--rust)!important;background:#ffeadc!important;color:var(--ink)!important}
+main:has(>#press-menu) :is(.editionSelect,.termSelect,.buildModules) :is(small,strong){color:#594556!important}
+main:has(>#press-menu) .editionSelect .ownerCover{display:block;width:60px;aspect-ratio:2/3;background:center/cover;box-shadow:1px 5px 8px #291d3226;transform:rotate(5deg);margin:7px auto 12px}
+main:has(>#press-menu) .editionSelect .active .ownerCover{transform:rotate(-4deg) translateY(-4px)}
+@media(prefers-reduced-motion:no-preference){.ownerCover{transition:transform .26s}}
+@media(max-width:650px){
+ main:has(>#press-menu) .editionSelect button{display:grid!important;grid-template-columns:58px 1fr;align-items:center;text-align:left;padding:10px!important;column-gap:12px}
+ main:has(>#press-menu) .editionSelect .ownerCover{grid-row:span 3;width:46px;margin:6px auto}
+ main:has(>#press-menu) .panelTable table:not(:has(.panelTableEmpty)){min-width:100%;width:max-content;max-width:none}
+ main:has(>#press-menu) .panelTable .panelCellText{min-width:140px;max-width:210px}
+ main:has(>#press-menu) .panelTable :is(th,td):not(.panelTableEmpty){white-space:nowrap;overflow-wrap:normal}
+ main:has(>#press-menu) .panelTable :is(th,td) :is(.panelCellTitle,.panelCellText,small){white-space:normal;overflow-wrap:anywhere}
+ main:has(>#press-menu) .panelTable .panelActionsCell{position:sticky;right:0;background:#fffdf9;z-index:1;box-shadow:-1px 0 #291d3220}
+ main:has(>#press-menu) .panelTable .panelTableScroll{scrollbar-color:#775c69 #f1eae0;scrollbar-width:thin}
+ main:has(>#press-menu) .cmsUser.workspaceMenuStatus{display:flex!important}
+}
+
+/* Narrow workspaces: allow the grid tracks and form controls to shrink independently. */
+.ownerApp .buildLayout :is(.buildSteps,.buildBlock,.buildBlock>div,.buildSummary,.buildModules,.editionSelect,label,input,button){min-width:0;max-width:100%}
+.ownerApp .buildLayout :is(.buildBlock,.buildSummary){overflow-wrap:anywhere}
+@media(max-width:1050px){
+ .ownerApp .buildLayout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+ .ownerApp .buildSteps,.ownerApp .buildLayout :is(.buildModules,.termSelect,.editionSelect){grid-template-columns:minmax(0,1fr)}
+ .ownerApp .buildLayout .buildBlock{display:block;padding:18px}
+ .ownerApp .buildLayout .buildSummary{padding:18px}
+ .ownerApp .buildLayout .buildBlock>span{display:inline-grid;place-items:center}
+ .ownerApp .buildBlock label input:not([type=checkbox]){width:100%}
+ .ownerApp .buildSummary :is(li,div,strong){flex-wrap:wrap;gap:6px}
+ .ownerApp .buildSummary b{white-space:nowrap}
+}
+.realDemo .realPageHeading>div:first-child{min-width:0;max-width:100%;flex-wrap:wrap}
+.realDemo .realPageHeading>div:first-child p{min-width:0;overflow-wrap:anywhere}
+.realDemo .seoSummary{grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr))}
+.realDemo .seoSummary article span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:420px){
+ .realDemo.realDemo .panelPagination{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+ .realDemo.realDemo .panelPagination>span{grid-area:1/1/2/-1;justify-content:center}
+ .realDemo.realDemo .panelPagination>button{min-width:0;min-height:44px;background:#fffdf9;color:#291d32;border-color:#938589;border-radius:4px}
+}
+.ownerApp .buildSummary li small{display:block;color:#624239}
+.ownerApp .buildLayout .buildModules{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.ownerApp .buildLayout .buildModules label{grid-template-columns:20px minmax(0,1fr);column-gap:12px;row-gap:5px}
+.ownerApp .buildModules label>strong{grid-column:2;justify-self:start}
+.ownerApp .buildLayout .buildModules label small{color:#625b64}
+.ownerApp .notificationCenter header button{min-height:44px;background:#ab321c;color:white;border-radius:4px}
+.ownerApp .notificationCenter header button:hover{background:#291d32}
+@media(max-width:480px){
+ .ownerApp .notificationCenter header{flex-wrap:wrap;gap:14px}
+ .ownerApp .buildSummary li>span{display:grid}
+}
+/* Leave the row title readable beside the pinned action menu. */
+@media(max-width:540px){
+ main:has(>#press-menu) .panelTable .panelCellTitle{min-width:0;max-width:calc(100vw - 188px);gap:8px}
+ main:has(>#press-menu) .panelTable .panelCellTitle :is(span,a,b,strong,small){min-width:0;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:374px){
+ main:has(>#press-menu) .panelTable .panelCellTitle:has(.mediaThumb){flex-direction:column;align-items:flex-start}
+}

@@ -1,0 +1,156 @@
+@font-face{font-family:literata;font-display:swap;src:url(/assembly/literata/files/literata-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-024F;}
+@font-face{font-family:literata;font-display:swap;src:url(/assembly/literata/files/literata-cyrillic-wght-normal.woff2);font-weight:100 900;unicode-range:U+0400-052F;}
+@font-face{font-family:literata;font-display:swap;src:url(/assembly/literata/files/literata-cyrillic-wght-italic.woff2);font-weight:100 900;font-style:italic;unicode-range:U+0400-052F;}
+@font-face{font-family:golos-text;font-display:swap;src:url(/assembly/golos-text/files/golos-text-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-024F;}
+@font-face{font-family:golos-text;font-display:swap;src:url(/assembly/golos-text/files/golos-text-cyrillic-wght-normal.woff2);font-weight:100 900;unicode-range:U+0400-052F;}
+@font-face{font-family:onest;font-display:swap;src:url(/assembly/onest/files/onest-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-024F;}
+@font-face{font-family:onest;font-display:swap;src:url(/assembly/onest/files/onest-cyrillic-wght-normal.woff2);font-weight:100 900;unicode-range:U+0400-052F;}
+@font-face{font-family:oswald;font-display:swap;src:url(/assembly/oswald/files/oswald-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-024F;}
+@font-face{font-family:oswald;font-display:swap;src:url(/assembly/oswald/files/oswald-cyrillic-wght-normal.woff2);font-weight:100 900;unicode-range:U+0400-052F;}
+
+@font-face{font-family:Marck;font-display:swap;src:url(/assembly/marck-script/files/marck-script-cyrillic-400-normal.woff2)}
+
+:root{--accent:#ab321c;--soft:#ffc7a6;--surface:#f1eae0}
+body:has(.publicHeader),.salesHome,.modulePage,.publicHeader,.publicFooter{
+ --paper:#f8f5ee;--ink:#291d32;--line:#291d323d;--acid:#ffc7a6;--violet:#ab321c;--muted:#625b64;
+}
+body:has(.publicHeader){background:#f8f5ee;color:#291d32}
+.publicHeader.publicHeader{height:74px;border:0;background:#f8f5ee;color:#291d32;font:500 16px golos-text,sans-serif;position:relative;z-index:20}
+.publicHeader.publicHeader .publicHeaderInner{display:flex;justify-content:space-between;align-items:center;width:min(90%,1280px);max-width:1280px;margin:auto;height:100%;border-bottom:1px solid var(--line);gap:20px}
+.publicHeader .publicNavigation{align-items:center}
+.publicHeader.publicHeader .publicNavigation a,.publicHeader.publicHeader .publicHeaderActions a{font:500 16px golos-text,sans-serif;color:inherit;min-height:44px;align-content:center}
+.publicHeader.publicHeader .publicNavigation a:hover,.publicHeader .publicNavigation a.active{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+.publicHeader.publicHeader .publicDemoLink{display:inline-flex!important;align-items:center;justify-content:center;min-width:94px;padding:0 20px;background:#291d32;color:#f8f5ee!important;border-radius:4px}
+.publicHeader .languageSwitch a[aria-current]{display:none}
+.publicHeader.publicHeader .brand,.publicFooter.publicFooter .brand{display:flex;align-items:center;gap:6px;color:var(--ink);font:700 26px literata,serif;letter-spacing:-.05em}
+.publicHeader .brand svg,.publicHeader .brand b,.publicFooter .brand svg,.publicFooter .brand b{color:#ab321c}
+.publicHeader .publicAccountLink{display:inline-flex;align-items:center}
+.publicHeader .mobileAccount{display:none!important}
+.publicHeader .publicMenuToggle{color:inherit;min-height:44px;border:0}
+.publicFooter.publicFooter{
+  background:#ffc7a6;
+  color:var(--ink);
+  font:400 16px/1.45 golos-text,sans-serif;
+}
+.publicFooter .footerDirectory{
+  display:grid;
+  grid-template-columns:1fr 1fr 1.15fr .85fr;
+  gap:32px 4%;
+  padding:clamp(36px,4vw,64px) 0 36px;
+}
+.footerDirectory>div{display:flex;flex-direction:column;align-items:flex-start}
+.publicFooter .footerDirectory h2{
+  margin:0 0 16px;
+  font:480 clamp(23px,2vw,30px)/1.2 literata,serif;
+  letter-spacing:-.04em;
+  color:inherit;
+}
+.publicFooter a{color:inherit;text-decoration:none}
+.publicFooter a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.footerDirectory a,.footerSignature a{display:inline-flex;align-items:center;min-height:38px;padding-block:6px}
+.publicFooter a:not(.brand,.footerOrder):hover{text-decoration:underline;text-underline-offset:4px}
+.publicFooter .footerOrder{
+  margin-top:12px;
+  padding:12px 20px;
+  min-height:46px;
+  border-radius:4px;
+  background:var(--ink);
+  color:var(--paper);
+  font-weight:550;
+  text-align:center;
+}
+.publicFooter .footerOrder:hover{background:#932911}
+.footerSignature{
+  display:flex;
+  align-items:center;
+  gap:24px;
+  padding:20px 0 24px;
+  border-top:1px solid #291d325c;
+}
+.footerSignature>span{font-size:14px}
+.footerSignature>a:last-child{margin-left:auto;font-size:18px}
+@media(min-width:768px) and (max-width:2100px){
+  .footerSignature{padding-right:clamp(0px,calc(106px - 4vw),84px)}
+}
+@media(max-width:980px){
+  .publicFooter .footerDirectory{grid-template-columns:1fr 1fr}
+  .footerDirectory a{min-height:44px}
+}
+@media(max-width:767px){
+  .publicFooter .footerDirectory{padding-block:32px 24px;gap:26px 16px;font-size:15px}
+  .publicFooter .footerDirectory h2{font-size:clamp(19px,5.4vw,24px);margin-bottom:10px}
+  .publicFooter .footerOrder{padding:10px 12px}
+  .footerSignature{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:18px 0}
+  .footerSignature>span{font-size:12px;text-align:right}
+  .footerSignature>a:last-child{grid-column:1/-1;margin:0;font-size:16px;justify-self:start}
+}
+.backToTop.backToTop{background:#291d32;color:white;min-width:76px;border-radius:4px}
+.backToTop.backToTop span{display:inline;font-size:14px}
+@media(max-width:1150px){.publicHeader.publicHeader .publicNavigation.isOpen{background:var(--paper);z-index:25}.publicHeader.publicHeader .publicAccountLink{display:inline-flex}}
+@media(max-width:767px){
+.publicHeader.publicHeader{height:62px}
+.publicHeader.publicHeader .publicHeaderInner{width:calc(100% - 32px);gap:6px}
+.publicHeader.publicHeader .brand,.publicFooter.publicFooter .brand{font-size:17px;gap:3px}
+.publicHeader .brand svg,.publicFooter .brand svg{width:22px;height:22px}
+.publicHeader.publicHeader .publicHeaderActions{gap:12px}
+.publicHeader.publicHeader .publicDemoLink{background:none;color:var(--accent)!important;min-width:0;padding:0;border:0}
+.publicHeader .publicHeaderActions .languageSwitch{display:none!important}
+.publicHeader .publicMenuToggle{padding:0 3px}
+.publicHeader.publicHeader .publicHeaderActions a{font-size:14px}
+}
+@media(max-width:385px){.publicHeader.publicHeader .publicAccountLink{display:none}.publicHeader .mobileAccount{display:block!important}}
+.publicHeader .mobileLanguages{display:none}
+@media(max-width:767px){.publicHeader .mobileLanguages{display:flex}}
+
+/* Brand only the workspace shell. Theme renderers and previews retain their own fonts. */
+:is(.realDemo,.ownerApp,.cms):has(>.workspaceMenu){
+ --ink:#291d32;--paper:#f8f5ee;--line:#291d323d;--acid:#ffc7a6;
+ background:#f8f5ee!important;color:#291d32;font-family:golos-text,sans-serif
+}
+:is(.realDemo,.ownerApp,.cms)>.workspaceMenu.workspaceMenu.workspaceMenu{
+ background:#291d32!important;color:#f8f5ee!important;font-family:golos-text,sans-serif!important
+}
+:is(.realDemo,.ownerApp,.cms)>.workspaceMenu.workspaceMenu :is(a,small,span,button){font-family:golos-text,sans-serif!important}
+:is(.realDemo,.ownerApp,.cms)>.workspaceMenu.workspaceMenu nav a.active{
+ color:#ffc7a6!important;background:#ffffff18!important;box-shadow:inset 3px 0 #ffc7a6;border-radius:0!important
+}
+:is(.realDemo,.ownerApp,.cms)>.workspaceMenu.workspaceMenu .workspaceMenuBrand b{background:#ffc7a6!important;color:#291d32!important;border-radius:4px!important}
+:is(.realDemo,.ownerApp,.cms)>.workspaceMenu.workspaceMenu .workspaceMenuBrand span{font-family:literata,serif!important;color:#f8f5ee!important}
+.realDemo .realWorkspace,.realDemo .realContent,.realDemo .realTopbar{background:#f8f5ee!important;color:#291d32}
+.realDemo .realContent:has(.panelTable) h1{font:500 clamp(32px,3.8vw,56px)/1.15 literata,serif!important;letter-spacing:-.04em}
+:is(.realDemo,.ownerApp,.cms) .panelTable.panelTable{background:white;border-radius:0!important;font-family:golos-text,sans-serif;color:#291d32}
+:is(.realDemo,.ownerApp,.cms) .panelTable.panelTable :is(th,td,button,select){font-family:golos-text,sans-serif!important}
+:is(.realDemo,.ownerApp,.cms) .panelTable.panelTable .panelSelectionBar{background:#f1eae0!important;color:#291d32!important}
+:is(.realDemo,.ownerApp,.cms) .panelTable.panelTable tr[data-selected] td{background:#ffede2!important;color:#291d32}
+:is(.realDemo,.ownerApp,.cms) .panelTable.panelTable tr[data-selected] td:first-child{box-shadow:inset 3px 0 #ab321c}
+:is(.realDemo,.ownerApp,.cms) .panelTable.panelTable input[type=checkbox]{accent-color:#ab321c!important}
+:is(.realDemo,.ownerApp,.cms) .panelTable.panelTable .panelBulkApply:not(:disabled){background:#ab321c!important;color:white!important;border-color:#ab321c!important}
+
+/* Shared editorial defaults, scoped to the public application. */
+main:has(>.publicHeader):not(.salesHome){
+ --ink:#291d32;--paper:#f8f5ee;--acid:#ffc7a6;--violet:#ab321c;--line:#291d323d;
+ background-color:#f8f5ee;color:#291d32;font-family:golos-text,sans-serif
+}
+main:has(>.publicHeader):not(.salesHome) :is(h1,h2){font-family:literata,Georgia,serif;letter-spacing:-.04em;font-weight:500;line-height:1.13}
+main:has(>.publicHeader) :is(input,textarea,button,select){font-family:golos-text,sans-serif;accent-color:#ab321c}
+main:has(>.publicHeader) :is(a,button,select,summary,input,textarea):focus-visible{outline:3px solid #ab321c;outline-offset:4px}
+main:has(>.publicHeader) :is(.portfolioButton,.contactsAction,.checkoutPrimary){background:#ab321c;color:white;border:0;border-radius:4px}
+main:has(>.publicHeader) :is(.catalogGrid,.servicesGrid)>article{border-radius:0;box-shadow:none;background:transparent;border:0;border-top:1px solid var(--line);color:#291d32}
+main:has(>.publicHeader) :is(.portfolioCta,.orderSummary,.catalogCta){border-radius:0;background:#291d32;color:#f8f5ee}
+main:has(>.publicHeader) :is(.portfolioCard,.portfolioVisual,.contactsCard,.caseCover,.caseScreenshot){border-radius:0;box-shadow:none}
+.publicHeader.publicHeader .publicNavigation a:focus-visible{outline-color:var(--accent)}
+@media(max-width:767px){.publicHeader.publicHeader .publicHeaderActions .languageSwitch{display:none!important}.publicHeader.publicHeader .mobileLanguages .languageSwitch{display:flex!important}}
+
+
+.backToTop.backToTop.visible{font:500 14px golos-text,sans-serif;min-height:44px;height:44px;padding:0 12px;width:auto;box-shadow:none}
+.realLogin.realLogin.realLogin{background:#f8f5ee;color:#291d32}
+.realLogin.realLogin.realLogin section{background:#291d32;color:#f8f5ee}
+.realLogin.realLogin.realLogin *{font-family:golos-text,sans-serif!important}
+.realLogin.realLogin.realLogin :is(h1,h2){font-family:literata,serif!important;line-height:1.13}
+.realLogin.realLogin.realLogin form>button,.realDemo .realWorkspace .realContent .realPageHeading .panelLinkButton.panelPrimaryLink{background:#ab321c!important;color:white!important;border-color:#ab321c!important;border-radius:4px!important}
+.realLogin.realLogin.realLogin .demoBrand b,.realDemo .workspaceMenu .projectBadge>span{background:#ffc7a6!important;color:#291d32!important}
+.realDemo.realDemo .realSidebar>.demoBrand i,.realDemo.realDemo .realSidebar>.demoBrand span{color:#ffc7a6!important}
+.realDemo.realDemo,.realLogin.realLogin,.ownerApp.ownerApp,.adminApp.adminApp{--panel-font:golos-text,sans-serif;--panel-bg:#f8f5ee;--panel-text:#291d32;--panel-secondary:#625b64;--panel-border:#dad3cd}
+.realDemo .panelTable .panelCellTitle a{color:#291d32!important}
+.realDemo .panelTable .panelCellTitle a:hover{color:#ab321c!important}
+@media(max-width:767px){.backToTop.backToTop.visible{position:static;margin:16px auto;transform:none}.realLogin.realLogin.realLogin section h1{font-size:clamp(30px,8vw,48px)}}

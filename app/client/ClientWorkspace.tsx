@@ -5,7 +5,7 @@ import {PanelSessionGate,usePanelSession} from "../components/PanelSession";
 import {panelRequest} from "../components/panel-api";
 import PanelRouteLoading from "../components/PanelRouteLoading";
 import PanelSearch from "../components/PanelSearch";
-import PanelIcon from "../components/PanelIcon";
+
 import LicenseSettings from "../components/LicenseSettings";
 import UpdateSettings from "../components/UpdateSettings";
 import ClientReleaseNotice from "../components/ClientReleaseNotice";
@@ -36,7 +36,7 @@ function Workspace(){
  <WorkspaceFrame className="clientWorkspace" edition={manifest.edition[0].toUpperCase()+manifest.edition.slice(1)} project={manifest.site_name} active={section} items={manifest.navigation} href={href}
   status={<><b>{session.user?.name}</b><span>{manifest.version} · {manifest.project.name||manifest.theme}</span></>}
   logout={<button className="demoLogout workspaceMenuExit" disabled={session.busy} onClick={()=>void session.logout()}>Выйти</button>}
-  topbar={<><div className="clientEdition">{manifest.edition[0].toUpperCase()+manifest.edition.slice(1)}<small>Управление сайтом</small></div><PanelSearch onOpen={()=>setSearch("")}/><a className="openSite panelLinkButton" href="/" target="_blank" rel="noopener">Открыть сайт <PanelIcon name="external"/></a></>}
+  topbar={<><div className="clientEdition">{manifest.edition[0].toUpperCase()+manifest.edition.slice(1)}<small>Управление сайтом</small></div><PanelSearch onOpen={()=>setSearch("")}/><a className="openSite panelLinkButton" href="/" target="_blank" rel="noopener">Открыть сайт</a></>}
   overlay={search!==null&&<ClientSearch value={search} onChange={setSearch} onClose={()=>setSearch(null)} items={manifest.navigation} href={href}/>}>
    {manifest.project.needs_import&&owner&&<section className="clientSurface clientForm"><h2>Новая установка · {manifest.project.name||manifest.site_name}</h2><p>Импорт материалов выбранного проекта. Языки: {manifest.locales.join(' / ')}. Существующие собственные материалы не заменяются.</p><form noValidate method="post" action="/site-manage/"><input type="hidden" name="csrf" value={session.csrf}/><button name="action" value="import-project">Импортировать материалы проекта</button></form></section>}
    {query.get('saved')==='1'&&<p className="demoNotice" role="status">Изменения сохранены.</p>}

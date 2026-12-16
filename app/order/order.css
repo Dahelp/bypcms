@@ -70,4 +70,45 @@
 .orderLayout ::selection{background:var(--acid);color:var(--ink)}
 @media(max-width:1000px){.orderLayout{width:calc(100% - 48px);gap:32px}.checkoutForm{padding:24px}.checkoutFields{grid-template-columns:1fr;gap:0}}
 @media(max-width:800px){.orderLayout{grid-template-columns:1fr;grid-template-rows:none;width:min(600px,calc(100% - 40px));margin:32px auto 64px;gap:32px}.checkoutForm,.orderNext{grid-column:auto;grid-row:auto}.orderSummary .buildEstimateTotal strong{font-size:36px}.orderOverview h1{font-size:36px}.checkoutForm{padding:24px}.orderLead{font-size:16px;margin-bottom:24px}}
-@media(max-width:400px){.checkoutForm{padding:20px}.orderLayout{width:calc(100% - 32px)}.orderSummary .buildEstimateBreakdown>div{gap:12px}.checkoutEmail{padding-inline:12px}.checkoutEmailAction{width:100%}}
+@media(max-width:400px){.checkoutEmail{padding-inline:12px}.checkoutEmailActions{gap:10px}.checkoutForm{padding:20px}.orderLayout{width:calc(100% - 32px)}.orderSummary .buildEstimateBreakdown>div{gap:12px}}
+
+.orderPage{font:16px/1.5 golos-text,sans-serif}
+.orderLayout{--checkout-muted:#625b64;--checkout-line:#291d323d;width:min(89%,1280px);grid-template-columns:42% 50%;column-gap:8%}
+.orderLayout :is(h1,h2,h3),.orderLayout .checkoutOptions legend{font:500 clamp(24px,2.4vw,36px)/1.2 literata,serif;letter-spacing:-.04em}
+.orderLayout h1{font-size:clamp(52px,5.25vw,80px)}
+.orderOverview h1 em{display:inline-block;color:#ab321c;font:400 1.16em/.9 Marck,literata,serif;transform:rotate(-5deg)}
+.orderLayout .checkoutOptions legend,.orderNext h3,.checkoutDetails h3{font-size:22px}
+main.orderPage .orderOverview .orderSummary{color:#291d32;position:relative;background:#ffc7a6;border:0;padding:8%;box-shadow:0 12px 26px #34162918;transform:rotate(-1deg);margin:34px 0 22px}
+.orderSummary:after{content:"";position:absolute;inset:100% 0 auto;height:9px;background:linear-gradient(135deg,#ffc7a6 50%,transparent 51%) 0 0/16px 16px,linear-gradient(225deg,#ffc7a6 50%,transparent 51%) 0 0/16px 16px}
+.orderPrint{float:right;width:17%;aspect-ratio:2/3;background:center/cover;box-shadow:1px 5px 10px #291d3240;transform:rotate(7deg);margin:0 0 18px 12px}
+.orderSummary .buildEstimate{--estimate-line:#291d3250;--estimate-muted:#493440;clear:both;color:inherit;padding-top:12px}
+.orderSummary .buildEstimateTotal{border-top:1px dashed #291d3280}
+.orderSummary .buildEstimateTotal strong{font:500 clamp(32px,3.4vw,52px)/1.1 literata,serif;letter-spacing:-.05em}
+.orderSummary :is(.orderSelection,.checkoutHelp,.buildEstimateNote,.buildEstimateRecurring,.buildEstimateTotal span){color:#443140}
+.orderPage .checkoutForm{padding:0;background:none;border:none}
+.orderPage .checkoutOptionText{display:flex;flex:1;justify-content:space-between;align-items:baseline;gap:0 10px;flex-wrap:wrap}
+.orderPage .checkoutOptions .checkoutCheck{border-bottom:1px solid #291d321f}
+.checkoutOptions .checkoutCheck:has(input:checked:not(:disabled)){color:#ab321c}
+.orderPage .checkoutCheck input{accent-color:#ab321c}
+.orderPage .checkoutPrimary{border-radius:4px;background:#ab321c;color:white}
+main.orderPage .checkoutForm .checkoutPrimary:hover:not(:disabled){background:#291d32}
+main.orderPage .checkoutForm .checkoutPrimary:disabled{background:#e5dfd8;color:#625b64}
+.orderPage .checkoutNotice{background:#fffaf0;border-radius:0;border-left:3px solid #ab321c}
+.orderPage .checkoutFinal{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.checkoutFinal strong{font:500 24px literata,serif;letter-spacing:-.03em}
+.orderLayout :is(a,button,input,textarea,select):focus-visible{outline-color:#ab321c}
+.orderNext li::marker{color:#ab321c}
+.orderNext li{border-bottom:1px solid var(--checkout-line);padding-bottom:14px}
+.orderPage .checkoutForm select{padding:8px}
+@media(prefers-reduced-motion:no-preference){
+ .orderSummary .buildEstimate,.orderPrint{animation:orderInk .38s ease-out}
+ @keyframes orderInk{from{transform:translateY(-7px);opacity:.25}}
+ .checkoutCheck,.checkoutPrimary{transition:color .2s,background .2s}
+}
+@media(max-width:800px){
+ .orderLayout{grid-template-columns:100%;gap:38px}
+ .orderLayout h1{font-size:clamp(39px,11vw,60px)}
+ main.orderPage .orderOverview .orderSummary{padding:7%;transform:none}
+ .orderPage .checkoutOptionText{display:grid}
+ .orderLayout .buildEstimateTotal strong{font-size:clamp(26px,8vw,40px)}
+}

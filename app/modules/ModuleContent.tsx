@@ -1,8 +1,57 @@
 "use client";
-import {LocaleLink as Link,usePublicText} from "../components/PublicLocale";
-import {BackToTop,DEMO_URL,PublicFooter,PublicHeader} from "../components/PublicChrome";
-import {publicModules} from "./data";
-import "./[slug]/module.css";
-export default function ModuleContent({item}:{item:(typeof publicModules)[number]}){const t=usePublicText();const planned=item.readiness==="planned";
- return <main className="modulePage"><PublicHeader active="modules"/><section className="moduleHero"><div className="moduleHeroCopy"><p>{t(item.category)} / BYPCMS</p><h1>{t(item.name)}</h1><span>{t(item.lead)}</span><div className="modulePrice"><strong>{planned?t("В разработке · не продаётся"):t("В составе редакции")}</strong><small>{planned?t("Покупка и включение в новые сборки недоступны"):`${t("Доступно:")} ${item.editions.map(e=>e[0].toUpperCase()+e.slice(1)).join(", ")}`}</small></div></div><aside className="modulePreview"><h2>{planned?t("Статус модуля"):t("Что получает покупатель")}</h2><p>{planned?t("Подключение модуля пока недоступно. Вы можете выбрать готовую редакцию BYPCMS."):t("Перечисленные функции входят в совместимую редакцию. Обновления поставляются вместе с выпуском CMS.")}</p>{!planned&&<div className="previewActions"><a href={`${DEMO_URL}?edition=${item.editions[0]}`}>{t("Посмотреть редакцию ↗")}</a><Link href="/#products">{t("Выбрать редакцию")}</Link></div>}</aside></section>{!planned&&<section className="moduleFeatures"><div><p>{t("ПРОВЕРЕННЫЙ СОСТАВ")}</p><h2>{t("Что входит в поставку")}</h2><span>{t("Условия и ограничения указаны рядом с функцией.")}</span></div><div>{item.features.map(([title,description],index)=><article key={t(title)}><span>{String(index+1).padStart(2,"0")}</span><h3>{t(title)}</h3><p>{t(description)}</p></article>)}</div></section>}<section className="moduleCta"><h2>{planned?t("Выберите готовую редакцию BYPCMS"):t("Выбрать совместимую редакцию")}</h2><Link href="/#products">{t("Состав редакций →")}</Link></section><PublicFooter/><BackToTop/></main>;
+import {LocaleLink as Link,usePublicText,useLocale} from "../components/PublicLocale";
+import {BackToTop,Breadcrumbs,DEMO_URL,PublicFooter,PublicHeader} from "../components/PublicChrome";
+import {publicEditions} from "./data";
+import {Print,usePressQuery,availability,type Entry} from "./Press";
+import SampleRequest from "./SampleRequest";
+import "./author-module.css";
+
+const limits:Record<string,[string,string]>={
+  seo:["Без расширенного аудита и журнала ошибок 404.","Advanced audits and 404 logs are not included."],
+  forms:["Стандартная форма без конструктора и внешних CRM.","Standard form only, without custom fields or external CRM integration."],
+  commerce:["Один промокод на магазин и фиксированная стоимость доставки.","One storewide promo code and a flat delivery fee."],
+  payments:["Нужен собственный магазин ЮKassa. Кассу подключает продавец.","Requires a YooKassa account. The seller sets up fiscal receipts."]
+};
+
+export default function ModuleContent({item}:{item:Entry}){
+  const t=usePublicText(),en=useLocale()==="en";
+  const {query,edition,params}=usePressQuery();
+  const planned=item.readiness==="planned";
+  const compatible=publicEditions.filter(e=>item.editions.includes(e.name.toLowerCase()));
+  const selected=compatible.find(e=>e===edition)||compatible[0];
+  const term=params.get("term")==="lifetime"?"lifetime":"annual";
+  const catalog="/modules/"+query;
+  return <main className="pressPage">
+    <PublicHeader active="modules"/>
+    <Breadcrumbs items={[{label:t("Главная"),href:"/"},{label:t("Модули"),href:catalog},{label:t(item.name)}]}/>
+    <section className="pressWrap entryHero">
+      <div>
+        <small>{en?"Module":"Модуль"} / {t(item.category)}</small>
+        <h1>{t(item.name)}</h1>
+        <p>{t(item.lead)}</p>
+        <b>{availability(item,en,edition)}{edition&&!planned?" · "+edition.name:""}</b>
+        {!planned&&<p>{en?"Included in ":"В составе "}{compatible.map(e=>e.name).join(", ")}. {limits[item.slug]?.[en?1:0]}</p>}
+        {selected&&<a className="pressAction" href={DEMO_URL+"?edition="+selected.name.toLowerCase()}>{en?"Open demo":"Открыть демо"}</a>}
+        <Link href={catalog}>{en?"All modules":"Все модули"}</Link>
+      </div>
+      <div><Print item={item} interactive/><small>{planned?(en?"Concept illustration":"Эскиз будущего модуля"):(en?"Example only. Changes stay on this page.":"Пример. Правки видны только на этой странице.")}</small></div>
+    </section>
+    {item.slug==="forms"&&<SampleRequest/>}
+    {!planned&&<section className="pressWrap entryBody">
+      <h2>{en?"Inside the":"Что входит"} <em>{en?"module":"в модуль"}</em></h2>
+      <div>{item.features.map(([title,description],i)=><details key={title} open={i===0}>
+        <summary><small>0{i+1}</small>{t(title)}</summary><p>{t(description)}</p>
+      </details>)}</div>
+    </section>}
+    <section className="pressWrap entryShelf">
+      <div><h2>{planned?(en?"Available editions":"Готовые редакции"):(en?"Compatible editions":"Подходящие редакции")}</h2>
+        {selected&&<Link className="pressAction" href={"/?edition="+selected.name+"&term="+term+"#builder"}>{en?"Estimate ":"Рассчитать "}{selected.name}</Link>}
+        <Link href="/#products">{en?"Compare editions":"Сравнить редакции"}</Link>
+      </div>
+      <nav>{(planned?publicEditions:compatible).map(e=><Link key={e.name} href={"/solutions/"+e.name.toLowerCase()+"/?term="+term+"#open-issue"}>
+        <span style={{backgroundImage:"url(/assembly/"+e.name.toLowerCase()+"-cover.webp)"}}/>{e.name}
+      </Link>)}</nav>
+    </section>
+    <PublicFooter/><BackToTop/>
+  </main>
 }

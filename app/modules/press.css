@@ -1,0 +1,55 @@
+.pressPage{background:#f8f5ee;color:#291d32;font:16px/1.5 golos-text,sans-serif;overflow-x:clip;--red:#ab321c;--rule:1px solid #291d3240}
+.pressWrap,.pressPage .sampleRequest{width:min(89%,1280px);margin:0 auto}
+.pressWrap :is(h1,h2),.sampleRequest h2{font:500 clamp(32px,3.8vw,60px)/1.1 literata,Georgia,serif;letter-spacing:-.05em;margin:0;text-wrap:balance}
+.pressWrap h1{font-size:clamp(54px,7vw,107px)}
+.pressWrap em{display:inline-block;font:400 1.18em/.85 Marck,literata,Georgia,serif;color:var(--red);transform:rotate(-5deg);letter-spacing:-.06em}
+.pressWrap p,.sampleRequest p{margin:20px 0;max-width:48ch}
+.pressWrap a,.pressWrap button,.sampleRequest a{color:inherit;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.pressWrap button{cursor:pointer;background:none;border:0;padding:0;min-height:44px;font:inherit}
+.pressWrap :is(a,button):hover,.sampleRequest a:hover{color:var(--red)}
+.pressWrap .pressAction,.sampleRequest .sampleAction{display:inline-block;background:var(--red);color:white;text-decoration:none;padding:13px 22px;border-radius:4px;font-weight:600;margin:12px 22px 12px 0;transition:background .2s}
+.pressWrap .pressAction:hover,.sampleRequest .sampleAction:hover{color:white;background:#291d32}
+.pressWrap label,.sampleRequest label{display:block;font-weight:500;font-size:14px}
+.pressWrap input,.pressWrap select,.sampleRequest select{width:100%;min-width:0;background:#fffdf9;color:inherit;font:400 16px golos-text,sans-serif;min-height:48px;border:1px solid #756b71;border-radius:3px;padding:8px;margin-top:6px}
+.pressWrap :focus-visible,.sampleRequest :focus-visible{outline:3px solid #ad391d;outline-offset:3px}
+.pressWrap small,.sampleRequest small{font:600 13px/1.4 golos-text,sans-serif;letter-spacing:.04em}
+.printDesk{position:relative;isolation:isolate;padding:12px;background:#fff;box-shadow:0 12px 32px #43250d22,0 1px 5px #43250d26;transform:rotate(2deg)}
+.printDesk:before{content:"";position:absolute;inset:2% 1%;background:#ffbf98;transform:rotate(-7deg);z-index:-1;box-shadow:0 3px 12px #291d321f}
+.printPhoto{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:1.26;background-size:cover;background-position:center;color:white;padding:6%;isolation:isolate;container-type:inline-size}
+.printPhoto:before,.serviceProof>div:first-child:before{content:"";position:absolute;inset:0;background:linear-gradient(#130f2266,transparent 36%,#140920ba);z-index:-1}
+.printCaption strong{display:block;font:500 12cqw/1.06 literata,serif;letter-spacing:-.05em;overflow-wrap:anywhere}
+.printCaption.commerce strong{font:700 15cqw/1.1 onest,sans-serif}
+.printCaption.seo,.printCaption.payments{padding:5%;background:#fffaf0;color:#291d32}
+.printCaption.seo strong{font:500 7cqw/1.2 golos-text,sans-serif;color:#2a408b}
+.printDesk label,.printControls{background:white;padding:14px 6px 3px}
+.printControls{display:flex;align-items:center;gap:14px;justify-content:space-between;font-size:15px}
+.printControls button{font-weight:600;min-width:44px;background:#f8f5ee;text-decoration:none;padding:5px}
+.printControls button:disabled{opacity:.45}
+.entryBody,.entryShelf{display:grid;grid-template-columns:42% 1fr;gap:6%;border-top:1px solid;padding:66px 0 90px}
+.entryBody summary{display:flex;align-items:center;gap:20px;font:500 clamp(19px,2vw,30px)/1.25 literata,serif;letter-spacing:-.035em;cursor:pointer;list-style:none;padding:18px 0}
+.entryBody summary::-webkit-details-marker{display:none}
+.entryBody summary:after{content:"+";margin-left:auto;color:var(--red);font:400 28px golos-text}
+.entryBody details[open] summary:after{transform:rotate(45deg)}
+.entryBody details{border-bottom:var(--rule)}
+.entryBody details p{margin:0 0 24px 38px}
+.entryBody summary:hover,.entryBody summary small{color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ .printDesk{animation:layPhoto .48s cubic-bezier(.18,.7,.22,1)}
+ .entryBody details[open] p,.printCaption strong,.jobSlip b{animation:pressInk .32s ease-out}
+ .entryBody summary:after{transition:transform .25s}
+ @keyframes layPhoto{from{transform:translate(5%,3%) rotate(9deg);opacity:.2}}
+ @keyframes pressInk{from{opacity:0;transform:translateY(7px)}}
+}
+@media(max-width:800px){
+ .entryBody,.entryShelf{grid-template-columns:1fr;gap:30px;padding:44px 0}
+ .pressWrap h1{font-size:clamp(38px,11vw,70px)}
+ .printDesk{padding:7px;transform:rotate(1deg)}
+ .pressWrap .pressAction,.sampleRequest .sampleAction{margin-right:12px;padding:12px 16px}
+ .printPhoto{aspect-ratio:1.46}
+ .printCaption strong{font-size:10cqw}
+}
+
+.pressWrap .pressAction+a,.sampleAction+a{display:inline-block}
+@media(max-width:800px){
+ .entryShelf .pressAction+a{display:block;width:fit-content;margin-top:8px}
+}

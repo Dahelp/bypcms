@@ -1,17 +1,19 @@
 "use client";
+import {responseMessage} from "../components/panel-api";
 import { LocaleLink as Link, usePublicText, useLocale } from "../components/PublicLocale";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import {BackToTop,PublicFooter,PublicHeader} from "../components/PublicChrome";
 import "./order.css";
 import BuildEstimate from "../components/BuildEstimate";
 import CheckoutEmail, { type CheckoutCustomer, type EmailPending } from "./CheckoutEmail";
-import {publicServices} from "../modules/data";
 import {checkoutComparisonSource,parseComparisonTag,trackComparison} from "../../lib/comparison-tracking";
+import {estimateBuild} from "../../lib/build-estimate";
+import {publicModules,publicEditions,publicServices} from "../modules/data";
 type Quote={edition:string;term:string;domain?:string;modules:string[];services:string[];items:{name:string;minor:number}[];amount_minor:number;kind:string};
 type Bootstrap={legal:{version:string};customer:CheckoutCustomer|null;csrf:string;checkout_email_available:boolean;checkout_email_pending:EmailPending|null;checkout_available?:boolean;bank_available:boolean;payments_available:boolean;test_mode:boolean;renewal_quote:Quote|null;catalog:{editions:Record<string,{name:string;annual:number;lifetime:number}>;modules:{module_key:string;name:string;minor:number}[];availability:{edition:string;module_key:string;availability:string}[];services:Record<string,[string,number]>}};
 type Draft={edition:string;term:string;modules:string[];services:string[];domain:string;company:string;phone:string;comment:string};
 const initial:Draft={edition:"business",term:"annual",modules:[],services:[],domain:"",company:"",phone:"",comment:""};
-async function checkoutJson(response:Response,fallback:string){try{if(!response.headers.get("content-type")?.includes("application/json"))throw new Error();return await response.json();}catch{throw new Error(fallback);}}
+async function checkoutJson(response:Response,fallback:string){try{if(!response.headers.get("content-type")?.includes("application/json"))throw new Error();const json=await response.json();if(!json||typeof json!=="object"||Array.isArray(json))throw new Error();return json;}catch{throw new Error(fallback);}}
 export default function OrderPage(){
  const t=usePublicText(),locale=useLocale();
  const money=(minor:number)=>new Intl.NumberFormat(locale==="en"?"en-US":"ru-RU",{style:"currency",currency:"RUB"}).format(minor/100);
@@ -21,75 +23,69 @@ export default function OrderPage(){
  const [online,setOnline]=useState(false);
  const canPayOnline=!!data?.checkout_available&&!(renewal&&data.test_mode)&&(!draft.services.length||data.bank_available);
  const api=online&&canPayOnline;
+ const [removed,setRemoved]=useState<string[]>([]);
  const selectionKey=JSON.stringify([draft.edition,draft.term,draft.modules,draft.services,renewal]);
- const quoteCurrent=!!quote&&quoteKey===selectionKey;
+ const quoteCurrent=!!quote&&quoteKey===selectionKey&&!quoteError;
+ const loading=useRef(false);
+ const friendly=useCallback((error:unknown,fallback:string)=>{
+   if(!(error instanceof Error)||error instanceof TypeError||error instanceof DOMException)return t(fallback);
+   const message=t(responseMessage(error.message,fallback));
+   return en&&/[А-Яа-яЁё]/.test(message)?t(fallback):message;
+ },[en,t]);
  const operation=useRef(""),storageKey=useRef(""),submitted=useRef(false);
  const privacyInput=useRef<HTMLInputElement>(null),buyerStatus=useRef<HTMLParagraphElement>(null);
  const [emailStatus,setEmailStatus]=useState<{ legacyPasswordRevoked: boolean } | null>(null);
- const load=useCallback(async()=>{
-  setError("");
-  try {
-   const params=new URLSearchParams(location.search);
-   const request=new URLSearchParams({action:"bootstrap"});
-   if(params.has("renewal"))request.set("renewal",params.get("renewal")!);
-   else if(operation.current)request.set("checkout",operation.current);
-   const response=await fetch("/commerce/index.php?"+request,{credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(20000)});
-   const result=await checkoutJson(response,t("Сервис оформления недоступен. Повторите загрузку."));
-   if(!response.ok)throw new Error(t(result.error||"")||t("Не удалось загрузить оформление"));
-   setData(result);
-   if(result.renewal_quote)setDraft(old=>({...old,edition:result.renewal_quote.edition,term:"annual",domain:result.renewal_quote.domain,modules:[],services:[]}));
-  }catch(e){
-   setError(e instanceof Error?t(e.message):t("Сервис оформления недоступен. Повторите загрузку."));
-  }
- },[t]);
- useEffect(()=>{void Promise.resolve().then(()=>{const query=new URLSearchParams(location.search);setNext(location.pathname+location.search);setRenewal(Number(query.get("renewal"))||0);storageKey.current="bypcms-checkout-v1:"+location.search;let saved:{draft?:Partial<Draft>;operation?:string;online?:boolean}|null=null;try{saved=JSON.parse(sessionStorage.getItem(storageKey.current)||"null");}catch{}setOnline(saved?.online===true);const restored={...initial};if(saved?.draft){for(const key of ["domain","company","phone","comment"]as const)if(typeof saved.draft[key]==="string")restored[key]=saved.draft[key];}if(query.has("edition"))restored.edition=(query.get("edition")||"business").toLowerCase();if(query.get("services_only")==="1")restored.edition="services";if(query.has("term"))restored.term=query.get("term")==="lifetime"?"lifetime":"annual";restored.modules=(query.get("modules")||"").split(",").filter(Boolean);restored.services=(query.get("services")||"").split(",").filter(Boolean);if(saved?.draft){if(typeof saved.draft.edition==="string")restored.edition=saved.draft.edition;if(saved.draft.term)restored.term=saved.draft.term;if(Array.isArray(saved.draft.modules))restored.modules=saved.draft.modules.filter((v):v is string=>typeof v==="string");if(Array.isArray(saved.draft.services))restored.services=saved.draft.services.filter((v):v is string=>typeof v==="string");}operation.current=saved?.operation&&/^[a-f0-9]{32}$/.test(saved.operation)?saved.operation:crypto.randomUUID().replaceAll("-","");setDraft(restored);void load();});},[load]);
+ const load=useCallback(async()=>{if(loading.current)return;loading.current=true;setError("");try{const params=new URLSearchParams(location.search);const response=await fetch("/commerce/index.php?action=bootstrap"+(params.has("renewal")?`&renewal=${encodeURIComponent(params.get("renewal")!)}`:`&checkout=${operation.current}`),{credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(20000)});const result=await checkoutJson(response,t("Сервис оформления недоступен. Повторите загрузку."));if(!response.ok||!result.catalog?.editions||!Array.isArray(result.catalog?.modules)||!Array.isArray(result.catalog?.availability)||!result.legal?.version)throw new Error(response.status>=500?"Не удалось загрузить оформление":result.error||"Не удалось загрузить оформление");setData(result);if(result.renewal_quote)setDraft(old=>({...old,edition:result.renewal_quote.edition,term:"annual",domain:result.renewal_quote.domain,modules:[],services:[]}));}catch(e){const message=friendly(e,"Сервис оформления недоступен. Повторите загрузку.");setError(message);setQuoteError(message);}finally{loading.current=false;}},[t,friendly]);
+ useEffect(()=>{void Promise.resolve().then(()=>{const query=new URLSearchParams(location.search);setNext(location.pathname+location.search);setRenewal(Number(query.get("renewal"))||0);storageKey.current="bypcms-checkout-v1:"+location.search;let saved:{draft?:Partial<Draft>;operation?:string;online?:boolean}|null=null;try{saved=JSON.parse(sessionStorage.getItem(storageKey.current)||"null");}catch{}setOnline(saved?.online===true);const restored={...initial};if(saved?.draft){for(const key of ["domain","company","phone","comment"]as const)if(typeof saved.draft[key]==="string")restored[key]=saved.draft[key];}if(query.has("edition"))restored.edition=(query.get("edition")||"business").toLowerCase();if(query.get("services_only")==="1")restored.edition="services";if(query.has("term"))restored.term=query.get("term")==="lifetime"?"lifetime":"annual";restored.modules=(query.get("modules")||"").split(",").filter(Boolean);restored.services=(query.get("services")||"").split(",").filter(Boolean);if(saved?.draft){if(typeof saved.draft.edition==="string")restored.edition=saved.draft.edition;if(saved.draft.term)restored.term=saved.draft.term;if(Array.isArray(saved.draft.modules))restored.modules=saved.draft.modules.filter((v):v is string=>typeof v==="string");if(Array.isArray(saved.draft.services))restored.services=saved.draft.services.filter((v):v is string=>typeof v==="string");}operation.current=saved?.operation&&/^[a-f0-9]{32}$/.test(saved.operation)?saved.operation:crypto.randomUUID().replaceAll("-","");restored.services=[...new Set(restored.services)];restored.modules=[...new Set(restored.modules)];setDraft(restored);void load();});},[load]);
  useEffect(()=>{if(!data)return;try{sessionStorage.setItem(storageKey.current,JSON.stringify({draft,online,operation:operation.current}));}catch{/* The live form remains usable if storage is full. */}},[data,draft,online]);
- useEffect(()=>{if(!data)return;if(renewal){void Promise.resolve().then(()=>{setQuote(data.renewal_quote);setQuoteKey(selectionKey);});return;}const controller=new AbortController();const timer=setTimeout(()=>{void fetch("/commerce/index.php?action=quote",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({services_only:draft.edition==="services",edition:draft.edition,term:draft.term,modules:draft.modules,services:draft.services}),signal:controller.signal}).then(async response=>{const json=await checkoutJson(response,t("Сервис оформления недоступен. Повторите загрузку."));if(!response.ok)throw new Error(json.error);setQuote(json.quote);setQuoteKey(selectionKey);setQuoteError("");}).catch(e=>{if(!controller.signal.aborted){setQuote(null);setQuoteError(t(e.message)||t("Не удалось рассчитать заказ"));}});},100);return()=>{clearTimeout(timer);controller.abort();};},[data,draft.edition,draft.term,draft.modules,draft.services,renewal,selectionKey,t]);
+ useEffect(()=>{if(!data)return;if(renewal){void Promise.resolve().then(()=>{setQuote(data.renewal_quote);setQuoteKey(selectionKey);});return;}const controller=new AbortController();const timer=setTimeout(()=>{void fetch("/commerce/index.php?action=quote",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({services_only:draft.edition==="services",edition:draft.edition,term:draft.term,modules:draft.modules,services:draft.services}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])}).then(async response=>{const json=await checkoutJson(response,t("Сервис оформления недоступен. Повторите загрузку."));if(controller.signal.aborted)return;if(!response.ok||!Array.isArray(json.quote?.items)||!Array.isArray(json.quote?.services)||!Number.isFinite(json.quote?.amount_minor))throw new Error(response.status>=500?"Не удалось рассчитать заказ":json.error||"Не удалось рассчитать заказ");setQuote(json.quote);setQuoteKey(selectionKey);setQuoteError("");}).catch(e=>{if(!controller.signal.aborted){setQuote(null);setQuoteError(e.name==="TimeoutError"?(en?"Calculation timed out.":"Время расчёта истекло.") :friendly(e,"Не удалось рассчитать заказ"));}});},100);return()=>{clearTimeout(timer);controller.abort();};},[data,draft.edition,draft.term,draft.modules,draft.services,renewal,selectionKey,t,en,friendly]);
  useEffect(()=>{if(!quoteCurrent||!quote||renewal)return;const source=parseComparisonTag(new URLSearchParams(location.search).get("cmp"));if(source)trackComparison("checkout_open",source,true);},[quoteCurrent,quote,renewal]);
  useEffect(()=>{if(emailStatus)buyerStatus.current?.focus();},[emailStatus]);
- const update=<K extends keyof Draft>(key:K,value:Draft[K])=>setDraft(old=>({...old,[key]:value}));
- async function submit(event:FormEvent){
-  event.preventDefault();
-  if(submitted.current||!data?.customer||!quoteCurrent)return;
-  submitted.current=true;
-  setBusy(true);
-  setError("");
-  try {
-   const response=await fetch("/commerce/index.php?action=create",{
-    method:"POST",
-    credentials:"same-origin",
-    headers:{"Content-Type":"application/json","X-CSRF-Token":data.csrf},
-    body:JSON.stringify({
-     ...draft,billing:api?'api':'invoice',
-     services_only:draft.edition==="services",
-     legal_version:data.legal.version,
-     accept_terms:terms,
-     accept_privacy:privacy,
-     renewal_license_id:renewal||undefined,
-     operation_id:operation.current,
-     comparison_source:checkoutComparisonSource(new URLSearchParams(location.search)),
-    }),
-    signal:AbortSignal.timeout(45000),
-   });
-   const json=await response.json();
-   if(!response.ok){
-    if(response.status===401||json.details?.code==="csrf_expired")void load();
-    throw new Error(t(json.error||"")||t("Заказ не подтверждён сервером"));
+ function saveSelection(value:Draft){
+   const url=new URL(location.href);
+   if(value.edition==="services"){
+     url.searchParams.set("services_only","1");
+     url.searchParams.delete("edition");
+   }else{
+     url.searchParams.delete("services_only");
+     url.searchParams.set("edition",value.edition);
    }
-   try{sessionStorage.removeItem(storageKey.current);}catch{}
-   location.assign(`/account/order.php?id=${Number(json.order.id)}`);
-  }catch(e){
-   setError((e instanceof Error?t(e.message):t("Запрос прерван"))+t(". Данные остаются в форме. Повтор отправки использует тот же заказ."));
-  }finally{
-   submitted.current=false;
-   setBusy(false);
-  }
+   url.searchParams.set("term",value.term);
+   for(const key of ["modules","services"] as const){
+     if(value[key].length)url.searchParams.set(key,value[key].join(","));
+     else url.searchParams.delete(key);
+   }
+   storageKey.current="bypcms-checkout-v1:"+url.search;
+   history.replaceState(history.state,"",url);
+   window.dispatchEvent(new Event("bypcms:configuration"));
+   setNext(url.pathname+url.search);
+   setQuote(null);
+   setQuoteError("");
  }
+ const update=<K extends keyof Draft>(key:K,value:Draft[K])=>{
+   if(["modules","services","term"].includes(key))saveSelection({...draft,[key]:value});
+   setDraft(old=>({...old,[key]:value}));
+ };
+ async function submit(event:FormEvent){event.preventDefault();if(submitted.current||!data?.customer||!quoteCurrent||!terms||!privacy)return;submitted.current=true;setBusy(true);setError("");try{const response=await fetch("/commerce/index.php?action=create",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRF-Token":data.csrf},body:JSON.stringify({...draft,billing:api?'api':'invoice',services_only:draft.edition==="services",legal_version:data.legal.version,accept_terms:terms,accept_privacy:privacy,renewal_license_id:renewal||undefined,operation_id:operation.current,comparison_source:checkoutComparisonSource(new URLSearchParams(location.search))}),signal:AbortSignal.timeout(45000)});const json=await checkoutJson(response,t("Заказ не подтверждён сервером"));if(!response.ok||!json.order?.id){if(response.status===401||json.details?.code==="csrf_expired")void load();throw new Error(response.status>=500?"Заказ не подтверждён сервером":json.error||"Заказ не подтверждён сервером");}try{sessionStorage.removeItem(storageKey.current);}catch{}location.assign(`/account/order.php?id=${Number(json.order.id)}&lang=${locale}`);}catch(e){setError(friendly(e,"Заказ не подтверждён сервером").replace(/[.!]+$/,"")+t(". Данные остаются в форме. Повтор отправки использует тот же заказ."));}finally{submitted.current=false;setBusy(false);}}
  const availableModules=data?.catalog.modules.filter(m=>data.catalog.availability.some(a=>a.edition.toLowerCase()===draft.edition&&a.module_key===m.module_key&&a.availability!=="hidden"))||[];
  const estimateServices=Object.entries(data?.catalog.services||{}).map(([slug,[,amountMinor]])=>({slug,amountMinor,billing:publicServices.find(service=>service.slug===slug)?.billing||"once" as const}));
  const unavailable=draft.modules.filter(key=>!availableModules.some(m=>m.module_key===key));
  const servicesOnly=draft.edition==="services";
  const needsDomain=!servicesOnly&&!draft.services.length;
+ const edition=publicEditions.find(item=>item.name.toLowerCase()===draft.edition);
+ const expectedLicense=edition?edition[draft.term==="annual"?"annual":"lifetime"]+publicModules.filter(m=>draft.modules.includes(m.slug)&&!edition.modules.some(key=>key===m.slug)).reduce((sum,m)=>sum+m.price,0):0;
+ const expected=expectedLicense*100+publicServices.filter(s=>draft.services.includes(s.slug)).reduce((sum,s)=>sum+s.price*100,0);
+ const actual=quoteCurrent&&quote?estimateBuild(quote.amount_minor,estimateServices,quote.services).initialMinor:null;
+ const difference=actual!==null&&!renewal?actual-expected:0;
+ function changeEdition(key:string){
+   if(!data)return;
+   const access=data.catalog.availability.filter(a=>a.edition.toLowerCase()===key&&a.availability!=="hidden");
+   const previous=availableModules.filter(m=>draft.modules.includes(m.module_key)||data.catalog.availability.some(a=>a.edition.toLowerCase()===draft.edition&&a.module_key===m.module_key&&a.availability==="included"));
+   setRemoved(previous.filter(m=>!access.some(a=>a.module_key===m.module_key)).map(m=>t(m.name)));
+   const keep=draft.modules.filter(m=>access.some(a=>a.module_key===m&&a.availability!=="included"));
+   saveSelection({...draft,edition:key,modules:keep});
+   setDraft(old=>({...old,edition:key,modules:keep}));
+ }
  const steps=[
   [t("Сохраните заказ"),t("Проверьте состав и отправьте форму. Заказ появится в личном кабинете.")],
   api&&!draft.services.length?[en?"Review your order":"Проверьте заказ",en?"Check the exact total in your account.":"Проверьте итоговую сумму в личном кабинете."]:[t("Получите счёт"),draft.services.length?t("Согласуем состав услуг, результат, сроки и точную стоимость до оплаты."):t("Проверьте состав, сумму и реквизиты счёта в личном кабинете.")],
@@ -100,17 +96,22 @@ export default function OrderPage(){
   <PublicHeader active="order"/>
   <div className="orderLayout">
    <section className="orderOverview" aria-labelledby="order-title">
-    <h1 id="order-title">{renewal?t("Продление лицензии"):t("Заказ BYPCMS")}</h1>
+    <h1 id="order-title">{renewal?t("Продление лицензии"):<>{en?"Your":"Ваш"} <em>{en?"order":"заказ"}</em></>}</h1>
     <p className="orderLead">{api?(en?"Review your order before paying online.":"Проверьте состав заказа перед онлайн-оплатой."):t("Проверьте состав и оставьте детали проекта. Оплата — после проверки счёта в личном кабинете.")}</p>
     {api&&data?.test_mode&&<p className="checkoutNotice">{t("Тестовый магазин: реального списания не будет.")}</p>}
     {data&&<section className="orderSummary" aria-labelledby="order-summary-title" aria-busy={!quoteCurrent&&!quoteError}>
+     {edition&&<div className="orderPrint" key={edition.name} style={{backgroundImage:"url(/assembly/"+edition.name.toLowerCase()+"-cover.webp)"}}/>}
      <h2 id="order-summary-title">{t("Ваш расчёт")}</h2>
      <p className="orderSelection">{servicesOnly?t("Только услуги, без лицензии"):`BYPCMS ${data.catalog.editions[draft.edition]?.name||draft.edition} · ${draft.term==="lifetime"?t("Пожизненная"):t("1 год")}`}</p>
-     {quoteCurrent&&quote?<BuildEstimate licenseMinor={quote.amount_minor} catalog={estimateServices} selected={quote.services} includeLicense={!servicesOnly} licenseItems={quote.items.map((item,index)=>({...item,name:index===0&&!renewal?t("Лицензия BYPCMS"):t(item.name)}))} totalLabel={quote.services.length?undefined:t("Итого")}/>:quoteError?<div className="checkoutError" role="alert"><p>{quoteError}</p><button className="checkoutRetry" type="button" onClick={()=>void load()}>{t("Повторить расчёт")}</button></div>:<p role="status">{t("Пересчитываем стоимость…")}</p>}
+     {quoteCurrent&&quote?<BuildEstimate key={selectionKey} licenseMinor={quote.amount_minor} catalog={estimateServices} selected={quote.services} includeLicense={!servicesOnly} licenseItems={quote.items.map((item,index)=>({...item,name:index===0&&!renewal?t("Лицензия BYPCMS"):t(item.name)}))} totalLabel={quote.services.length?undefined:t("Итого")}/>:quoteError?<div className="checkoutError" role="alert"><p>{quoteError}</p><button className="checkoutRetry" type="button" onClick={()=>{setQuote(null);setQuoteError("");void load()}}>{t("Повторить расчёт")}</button></div>:<p role="status">{t("Пересчитываем стоимость…")}</p>}
+     {!!difference&&<p role="status" className="checkoutNotice">{en?"Difference from the estimate":"Разница со сметой"} · {difference>0?"+":""}{money(difference)}. {en?"Review the new total before submitting.":"Проверьте новую сумму перед отправкой."}</p>}
+     {!servicesOnly&&draft.term==="annual"&&<p className="checkoutHelp">{en?"Renew in one year at the applicable rate.":"Продление через год по действующему тарифу."}</p>}
+     {servicesOnly&&<p className="checkoutHelp">{en?"Services are invoiced separately.":"Услуги оформляются по согласованному счёту."}</p>}
+     <p className="checkoutHelp">{en?"No payment on submission.":"При оформлении деньги не списываются."}</p>
     </section>}
-    <Link className="orderAccountLink" href="/account/">{t("Мой кабинет и покупки →")}</Link>
+    <Link className="orderAccountLink" href={data?.customer?"/account/":"/account/?next="+encodeURIComponent(next)}>{data?.customer?(en?"My purchases":"Мои покупки"):(en?"Sign in or register":"Войти или зарегистрироваться")}</Link>
    </section>
-   {!data?<section className="checkoutForm" aria-live="polite"><p>{error||t("Загрузка оформления…")}</p>{error&&<button className="checkoutRetry" onClick={()=>void load()}>{t("Повторить загрузку")}</button>}</section>:<form className="checkoutForm" onSubmit={submit} aria-busy={busy} aria-labelledby="order-form-title">
+   {!data?<section className="checkoutForm" aria-busy={!error}><p role={error?"alert":"status"}>{error||t("Загрузка оформления…")}</p>{error&&<button className="checkoutRetry" onClick={()=>void load()}>{t("Повторить загрузку")}</button>}</section>:<form className="checkoutForm" onSubmit={submit} aria-busy={busy} aria-labelledby="order-form-title">
     {canPayOnline&&<div className="checkoutFields">
       <label>{en?"Payment method":"Способ оплаты"}
         <select disabled={busy} value={api?"api":"invoice"} onChange={e=>setOnline(e.target.value==="api")}>
@@ -123,9 +124,10 @@ export default function OrderPage(){
     <h2 id="order-form-title">{renewal?t("Проверьте продление"):t("Состав заказа")}</h2>
     {!renewal&&<>
      <div className="checkoutFields">
-      <label>{t("Редакция")}<select value={draft.edition} onChange={e=>setDraft(old=>({...old,edition:e.target.value,modules:[]}))}>{Object.entries(data.catalog.editions).map(([key,item])=><option key={key} value={key}>{t(item.name)}</option>)}<option value="services">{t("Только услуги, без лицензии")}</option></select></label>
+      <label>{t("Редакция")}<select value={draft.edition} onChange={e=>changeEdition(e.target.value)}>{Object.entries(data.catalog.editions).map(([key,item])=><option key={key} value={key}>{t(item.name)}</option>)}<option value="services">{t("Только услуги, без лицензии")}</option></select></label>
       {!servicesOnly&&<label>{t("Срок лицензии")}<select value={draft.term} onChange={e=>update("term",e.target.value)}><option value="annual">{t("1 год")}</option><option value="lifetime">{t("Пожизненная")}</option></select></label>}
      </div>
+     {!!removed.length&&<p className="checkoutNotice" role="status">{en?"No longer included":"Больше не входят в состав"} · {removed.join(", ")}</p>}
      {!servicesOnly&&(availableModules.length>0||unavailable.length>0)&&<fieldset className="checkoutOptions"><legend>{t("Модули")}</legend>
       {unavailable.length>0&&<div className="checkoutNotice" role="alert"><p>{t("В сохранённом составе есть недоступные модули. Остальные поля сохранены.")}</p><button className="checkoutRetry" type="button" onClick={()=>update("modules",draft.modules.filter(key=>!unavailable.includes(key)))}>{t("Убрать недоступные модули")}</button></div>}
       {availableModules.map(m=>{const included=data.catalog.availability.some(a=>a.edition.toLowerCase()===draft.edition&&a.module_key===m.module_key&&a.availability==="included");return <label className="checkoutCheck" key={m.module_key}><input type="checkbox" disabled={included} checked={included||draft.modules.includes(m.module_key)} onChange={e=>update("modules",e.target.checked?[...draft.modules,m.module_key]:draft.modules.filter(x=>x!==m.module_key))}/><span className="checkoutOptionText">{t(m.name)}<small>{included?t("Входит в редакцию"):money(m.minor)}</small></span></label>;})}
@@ -146,6 +148,7 @@ export default function OrderPage(){
      </>}
     </section>
     <div className="checkoutSubmit">
+     {actual!==null&&<p className="checkoutFinal">{quote?.services.length?(en?"Estimate from":"Предварительно от"):(en?"Total":"Итого")} <strong>{money(actual)}</strong></p>}
      {data.customer&&<p ref={buyerStatus} className="checkoutBuyer" tabIndex={-1} role={emailStatus?"status":undefined}>
       {emailStatus?t("Email подтверждён"):t("Покупатель:")}{" "}
       {data.customer.name!==data.customer.email&&data.customer.name}<span>{data.customer.email}</span>

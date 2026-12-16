@@ -1,0 +1,24 @@
+.entryHero,.serviceIntro{display:grid;grid-template-columns:45% 47%;gap:8%;align-items:center;padding:68px 0 100px}
+.entryHero h1{margin-top:16px;font-size:clamp(50px,6.1vw,96px)}
+.entryHero b,.entryHero>div:first-child small{color:var(--red)}
+.entryHero p:first-of-type,.serviceIntro p{font-size:clamp(18px,1.5vw,22px);margin:28px 0}
+.entryHero>div:last-child>small{display:block;margin:32px 0 0;text-align:center;font-weight:400}
+.entryShelf nav{display:flex;align-items:center;justify-content:center;gap:5%}
+.entryShelf h2{margin-bottom:24px}
+.entryShelf nav a{text-align:center;width:30%;max-width:175px}
+.entryShelf nav span{display:block;aspect-ratio:2/3;background:center/cover;transform:rotate(-4deg);margin-bottom:18px;box-shadow:1px 7px 12px #28142835}
+.entryShelf nav a:nth-child(even) span{transform:rotate(4deg)}
+@media(prefers-reduced-motion:no-preference){
+ .entryShelf nav span{transition:transform .35s}
+ .entryShelf nav a:is(:hover,:focus-visible) span{transform:translateY(-12px)}
+}
+.pressPage .sampleRequest{display:grid;grid-template-columns:1fr 1fr;background:#ffc7a6;margin-bottom:80px}
+.sampleRequest>div{padding:9%}
+.sampleRequest>div:first-child{background:linear-gradient(#24142a77,#24142a88),url(/assembly/house.webp) center/cover;color:white}
+.sampleRequest h2{margin:20px 0;font-size:clamp(28px,3vw,48px)}
+@media(max-width:800px){
+ .entryHero,.pressPage .sampleRequest{grid-template-columns:100%;gap:28px;padding:30px 0 48px}
+ .pressPage .sampleRequest{gap:0;padding:0;margin-bottom:44px}
+ .entryHero h1{font-size:11vw}
+ .entryShelf nav a{font-size:14px}
+}

@@ -278,23 +278,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Установка BYPCMS</title>
   <style>
-    :root{--ink:#161713;--paper:#f5f3ed;--acid:#caff3d;--violet:#7d5cff}
-    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:30px}
-    .wrap{width:min(930px,100%);display:grid;grid-template-columns:.8fr 1.2fr;background:#fff;border:1px solid #deddd7;box-shadow:0 30px 80px rgba(25,24,20,.13)}
-    aside{background:var(--ink);color:#fff;padding:45px;display:flex;flex-direction:column}.logo{width:44px;height:44px;display:grid;place-items:center;background:var(--acid);color:var(--ink);border-radius:11px;font-weight:900;font-size:24px}
-    aside h1{font-size:38px;line-height:1;letter-spacing:-.05em;margin:45px 0 18px}aside p{color:#a7aaa0;line-height:1.6;font-size:14px}aside small{margin-top:auto;color:#74776e}
-    main{padding:45px}.label{font-size:9px;font-weight:800;letter-spacing:.17em;color:#8d8b84}h2{font-size:27px;letter-spacing:-.04em;margin:8px 0 28px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.full{grid-column:1/-1}
-    label{display:grid;gap:6px;font-size:10px;font-weight:700}input{width:100%;height:42px;border:1px solid #deded8;border-radius:6px;padding:0 11px;font:inherit;font-size:12px;background:#fafaf8}input:focus{outline:2px solid #cfc7ff;border-color:var(--violet)}
-    button,.button{width:100%;height:45px;border:0;border-radius:6px;background:var(--violet);color:#fff;font-weight:800;margin-top:23px;cursor:pointer;display:grid;place-items:center;text-decoration:none;font-size:12px}
-    .errors{background:#fff0ef;color:#a3322e;padding:13px;border-radius:6px;margin-bottom:18px;font-size:12px}.errors p{margin:4px}.done{text-align:center;padding:45px 10px}.done i{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:var(--acid);font-size:30px;font-style:normal;margin:0 auto 20px}.done p{color:#77756e;line-height:1.6}
-    @media(max-width:760px){body{padding:16px}.wrap{grid-template-columns:1fr;min-width:0}aside{padding:24px}aside h1{margin:25px 0 10px}aside small{display:none}main{padding:24px;min-width:0}.grid{grid-template-columns:1fr;min-width:0}.full{grid-column:auto}label{font-size:13px}input{font-size:16px;min-width:0;height:46px}button,.button{font-size:15px;min-height:46px}.errors{overflow-wrap:anywhere}}
-  </style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#f8f5ee;color:#291d32;font:16px/1.55 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+h1,h2,.imprint{font-family:Georgia,"Times New Roman",serif;font-weight:500;line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+.imprint{display:inline-flex;align-items:center;font-size:26px;font-weight:bold;letter-spacing:-.05em}
+.imprint svg{margin-right:7px}
+.imprint b,.imprint svg,a{color:#aa301c}
+a{text-underline-offset:4px}
+h1{font-size:clamp(34px,5vw,60px);margin:28px 0 16px}
+h2{font-size:clamp(27px,3vw,38px);margin:0 0 24px}
+label{display:grid;min-width:0;gap:6px;font-size:14px;font-weight:600;grid-template-columns:minmax(0,1fr)}
+input,button,.button{font:400 16px/1.4 "Segoe UI",Arial,sans-serif;color:inherit;padding:11px 12px;border:1px solid #897e83;border-radius:4px;min-height:46px;min-width:0;max-width:100%}
+input{width:100%;background:#fffcf6}
+button,.button{display:inline-block;background:#ab321c;color:white;border:0;text-align:center;text-decoration:none;cursor:pointer;font-weight:600;padding:13px 20px}
+button:enabled:hover,.button:hover{background:#291d32}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #902b1a;outline-offset:3px}
+.error,.errors{color:#882613;background:#ffe4d4;border-left:3px solid;padding:12px 16px;margin-bottom:20px}
+@media(prefers-reduced-motion:no-preference){button,.button{transition:background .18s}.imprint svg{stroke-dasharray:44;animation:draw .55s ease-out}@keyframes draw{from{stroke-dashoffset:44}}}
+body{display:grid;grid-template-columns:minmax(0,1080px);place-content:center;min-height:100vh;padding:clamp(16px,4vw,60px)}
+.wrap{display:grid;grid-template-columns:37% minmax(0,1fr);background:#fffdf9;border:1px solid #291d3233}
+aside,main{padding:clamp(24px,3.8vw,56px);min-width:0}
+aside{display:flex;flex-direction:column;align-items:flex-start;background:#ffc7a6}
+aside h1{font-size:clamp(38px,4.2vw,58px);margin-top:76px}
+aside small{margin-top:auto;border-top:1px solid #291d3260;padding-top:16px}
+.label{font-size:12px;letter-spacing:.1em;color:#9e301e;font-weight:700;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.full{grid-column:1/-1}
+button,.button{margin-top:24px;width:100%}
+.errors p{margin:4px 0}
+.done{padding:26px 0}
+.done i{display:block;color:#a52c18;font:italic 52px Georgia,serif;margin-bottom:18px}
+@media(max-width:850px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ aside h1{font-size:34px;margin:22px 0 0}
+ aside small{padding-top:10px}
+}
+@media(max-width:560px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ aside,main{padding:22px 18px}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
   <aside>
-    <span class="logo">B</span>
-    <h1>BYPCMS<br><?=htmlspecialchars($coreVersion, ENT_QUOTES, 'UTF-8')?></h1>
+    <span class="imprint"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M11 3H3v18h8M13 3h8v18h-8M7 16 17 6"/></svg>BYP<b>CMS</b></span>
+    <h1>Установка<br><?=htmlspecialchars($coreVersion, ENT_QUOTES, 'UTF-8')?></h1>
     <p>Стабильное ядро, независимые модули и безопасные обновления.</p>
     <small>Системные требования: PHP 8.2+ · MySQL 5.7+ / MariaDB 10.3+</small>
   </aside>
@@ -305,7 +335,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
         <p class="label">УСТАНОВКА ЗАВЕРШЕНА</p>
         <h2>BYPCMS готова к работе</h2>
         <p>Таблицы созданы, модули зарегистрированы, владелец системы настроен.</p>
-        <a class="button" href="/admin/">Открыть панель управления →</a>
+        <a class="button" href="/admin/">Открыть панель управления</a>
       </div>
     <?php elseif ($installed): ?>
       <div class="done">
@@ -313,12 +343,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
         <p class="label">СИСТЕМА УЖЕ УСТАНОВЛЕНА</p>
         <h2>Повторная установка заблокирована</h2>
         <p>Для безопасности установщик не изменяет действующую конфигурацию.</p>
-        <a class="button" href="/admin/">Перейти в панель →</a>
+        <a class="button" href="/admin/">Перейти в панель</a>
       </div>
     <?php else: ?>
-      <p class="label">ШАГ 1 ИЗ 1</p>
+      <p class="label">BYPCMS / НАСТРОЙКА</p>
       <h2>Настройка платформы</h2>
-      <?php if ($errors): ?><div class="errors"><?php foreach ($errors as $error): ?><p><?=htmlspecialchars($error, ENT_QUOTES, 'UTF-8')?></p><?php endforeach ?></div><?php endif ?>
+      <?php if ($errors): ?><div class="errors" role="alert"><?php foreach ($errors as $error): ?><p><?=htmlspecialchars($error, ENT_QUOTES, 'UTF-8')?></p><?php endforeach ?></div><?php endif ?>
       <form method="post" autocomplete="off">
         <input type="hidden" name="csrf" value="<?=htmlspecialchars($_SESSION['install_csrf'], ENT_QUOTES, 'UTF-8')?>">
         <div class="grid">

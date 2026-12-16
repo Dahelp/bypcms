@@ -1,0 +1,192 @@
+.assembly .signature h1{font-family:literata,Georgia,serif;margin:0;color:var(--ink)}
+.assembly .signature em,.assembly .reset,.assembly .calc{color:var(--accent)}
+.assembly .signature p{margin:0;line-height:1.5}
+.assembly .actions,.assembly .caption,.assembly .tabs,.assembly .tag,.assembly .play,.assembly .reset,.assembly .calc,.assembly .btn{display:flex;align-items:center;gap:12px}
+.assembly .actions{gap:26px;font-weight:550}
+.assembly .btn{background:var(--accent);color:white;padding:0 24px;border-radius:4px;justify-content:center}
+.assembly .lab button{cursor:pointer;min-height:44px}
+.assembly .btn:active,.assembly .lab button:active{scale:.98}
+.assembly .lab .scene{display:flex;position:relative;isolation:isolate;color:white}
+.assembly .scene:before{content:'';position:absolute;inset:0}
+.assembly .copy{position:relative;overflow-wrap:anywhere}
+.assembly .copy small{font:600 12px onest!important;letter-spacing:.13em;text-transform:uppercase}
+.assembly #result{font:600 48px/1.1 onest;letter-spacing:-.04em;text-wrap:balance}
+.assembly .s2 #result{font:500 66px/1.1 oswald;text-transform:uppercase}
+.assembly .tag:before{content:'';width:.4em;height:1.1em;border:solid currentColor;border-width:2px 0 2px 3px;color:var(--accent);flex:none}
+.assembly .field input{background:white;border:1px solid #867c81;border-radius:4px;padding:14px;width:100%}
+.assembly .caption b{font:500 22px literata}
+.assembly .caption span,.assembly .reset{font-size:14px}
+.assembly .tabs{gap:20px;border-bottom:1px solid var(--line)}
+.assembly .tabs button{border-bottom:3px solid transparent;font-size:15px}
+.assembly .tabs [aria-pressed=true]{color:var(--accent);border-color:currentColor;font-weight:650}
+.assembly .transport input{width:100%}
+.assembly .wire,.assembly .flight{opacity:0}
+.assembly .pending{visibility:hidden}
+.assembly .lab #result.typing .pending{color:transparent!important}
+.assembly .signature{display:block;padding:28px 0 30px}
+.assembly .signature h1{font-size:min(6.14vw,88px);line-height:1.15;letter-spacing:-.055em;font-weight:450;white-space:nowrap}
+.assembly .signature h1 span{color:inherit}
+.assembly .signature em{font:1.35em/.8 Marck;display:inline-block;transform:rotate(-5deg);position:relative;letter-spacing:-.045em}
+.assembly .signature em svg{position:absolute;width:110%;bottom:-26%;left:0;overflow:visible}
+.assembly .signature path{stroke-dasharray:1}
+.assembly .signature>div{display:flex;align-items:center;justify-content:space-between;margin-top:30px}
+.assembly .signature p{font-size:18px;max-width:44ch}
+.assembly .signature .actions{margin:0}
+.assembly .signature .btn{min-height:48px}
+.assembly .calc,.assembly .reset{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.assembly .calc:hover,.assembly .reset:hover{text-decoration-color:currentColor}
+.assembly .lab{display:flex;flex-direction:column;position:relative;overflow:visible;background:transparent;isolation:isolate;border-radius:0}
+.assembly .lab .scene{order:1;min-height:clamp(410px,34vw,510px);width:94%;background:#291d32;align-items:end;overflow:hidden}
+.assembly .lab .transport{order:2;width:94%;display:flex;gap:18px;align-items:center;padding:10px 0;font-size:15px}
+.assembly .lab .controls{order:3;display:flex;align-items:center;width:100%;padding:22px 0;gap:32px;border-block:1px solid var(--line)}
+.assembly .lab .tabs,.assembly .lab .reset{margin:0}
+.assembly .lab .field{display:flex;align-items:center;gap:16px;flex:auto}
+.assembly .lab .field label{font-size:14px;max-width:100px}
+.assembly .lab .field input{margin:0}
+.assembly .lab .caption{display:block}
+.assembly .lab .caption span{display:block;margin-top:2px}
+.assembly .lab .caption b{font-size:22px}
+.assembly .lab .scene .source{display:none}
+.assembly .slices,.assembly .wire{position:absolute;inset:0;display:flex;z-index:-3}
+.assembly .slices>div{width:20%;height:100%;background-image:var(--shot);background-size:500% auto;background-position:calc(var(--n) * 25%) 56%;background-repeat:no-repeat}
+.assembly .lab .scene:before{z-index:-2;background:linear-gradient(90deg,rgba(13,6,9,.78),transparent 82%),linear-gradient(0deg,#14061077,transparent 58%)}
+.assembly .wire{z-index:0;inset:8% 7%;border:1px solid #fff9;justify-content:space-evenly;pointer-events:none}
+.assembly .wire div{width:1px;background:#fff7}
+.assembly .wire:before,.assembly .wire:after{content:'';position:absolute;top:24%;width:100%;height:46%;border-block:1px solid #fff7}
+.assembly .wire:after{top:0;height:100%;border:0;width:10px;left:-5px;background:linear-gradient(#fff 10px,transparent 10px calc(100% - 10px),#fff 0)}
+.assembly .mast{position:absolute;left:5%;top:9%;display:flex;align-items:center;gap:18px}
+.assembly .mast b{font:550 clamp(20px,2.1vw,32px) literata;letter-spacing:.09em}
+.assembly .mast small{border-left:1px solid #fff7;padding-left:18px;font:15px onest}
+.assembly .lab .copy{padding:9% 5% 4%;width:87%;animation:none}
+.assembly .lab .s0 #result{font:420 clamp(52px,5.55vw,82px)/1.07 literata;max-width:14ch;letter-spacing:-.045em}
+.assembly .lab .scene #result{display:block;position:relative;margin:18px 0 20px;white-space:pre-wrap}
+.assembly .lab #result:before{position:absolute;left:-.34em;top:.1em;width:.16em;height:calc(100% - .2em);border-width:2px 0 2px 2px;color:var(--soft)}
+.assembly .lab #result span{font:inherit;letter-spacing:inherit}
+.assembly .lab #result.typing .pending{box-shadow:-2px 0 var(--soft);visibility:visible!important;color:transparent}
+.assembly .lab .copy>span{display:block;font:17px onest}
+.assembly .lab .scene #result.long{font-size:clamp(26px,3.8vw,52px);max-width:23ch}
+.assembly .lab .s1 .slices>div{background-position:calc(var(--n)*25%) 48%}
+.assembly .lab .s1 .copy{width:68%}
+.assembly .lab .s1 #result{font-size:min(6vw,84px)}
+.assembly .lab .s1 .mast b{font:800 30px onest}
+.assembly .lab .s2 #result{font-size:min(7vw,100px)}
+.assembly .photos{position:absolute;right:1%;top:0;width:14%;height:clamp(410px,34vw,510px);display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none;z-index:2}
+.assembly .photos button{display:block;background:white;padding:6px;box-shadow:0 12px 28px #230e1236,0 1px 5px #230e1226;position:relative;width:93%;pointer-events:auto;transition:none;margin:-1% 0}
+.assembly .photos button img{width:100%;display:block;aspect-ratio:1.78;object-fit:cover}
+.assembly .photos button span{display:block;font-size:13px;text-align:left;padding:3px 4px 0}
+.assembly .photos button[aria-pressed=true] span{font-weight:650;color:var(--accent)}
+.assembly .photos button[aria-pressed=true]:after{content:'';position:absolute;bottom:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.assembly .photos button:hover{outline:2px solid var(--accent)}
+.assembly .transport button{color:var(--accent);min-width:90px;font-weight:600}
+.assembly .transport label{min-width:90px}
+.assembly #clock{background:linear-gradient(to right,var(--accent) var(--pos),#cec4bb var(--pos)) center/100% 2px no-repeat;border:0;height:44px;margin:0;padding:0;cursor:ew-resize;appearance:none}
+.assembly #clock::-webkit-slider-thumb{appearance:none;width:4px;height:21px;background:var(--accent)}
+.assembly #time{font-variant-numeric:tabular-nums}
+
+@media(max-width:1100px){.assembly .lab .controls{flex-wrap:wrap;gap:16px}
+.assembly .lab .field{flex-basis:40%}
+.assembly .lab .caption{display:none}
+.assembly .signature p{max-width:38ch;font-size:16px}
+.assembly .photos{width:17%}
+.assembly .lab .copy{padding-bottom:6%}
+.assembly .lab .slices>div{background-size:500% 100%}
+
+}
+@media(max-width:920px){.assembly .signature>div{align-items:flex-start;gap:18px}
+.assembly .signature p{max-width:42%}
+.assembly .signature .actions{flex-wrap:nowrap;font-size:14px}
+.assembly .signature .btn{padding:0 14px}
+.assembly .lab .scene{min-height:360px}
+.assembly .photos{height:360px}
+.assembly .lab .s0 #result{font-size:5.7vw}
+}
+@media(max-width:767px){.assembly .a header{height:62px}
+.assembly .mini{min-width:0;background:none;color:var(--accent);padding:0 4px}
+.assembly .signature{padding:20px 0 16px}
+.assembly .signature h1{font-size:9.55vw;line-height:1.15}
+.assembly .signature h1 span{display:block}
+.assembly .signature em{font-size:1.48em}
+.assembly .signature>div{display:block;margin-top:21px}
+.assembly .signature p{max-width:none;margin:0 0 12px;font-size:15px}
+.assembly .signature .actions{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.assembly .signature .btn{min-height:44px}
+.assembly .signature .calc{min-height:44px}
+.assembly .lab .controls{order:0;display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0 12px;border-bottom:0}
+.assembly .lab .tabs{display:none}
+.assembly .lab .field{display:block}
+.assembly .lab .field label{max-width:none;font-size:13px}
+.assembly .lab .field input{margin-top:5px;padding:10px}
+.assembly .lab .reset{align-self:end;font-size:13px}
+.assembly .lab .caption{display:block;grid-column:1/3;font-size:12px}
+.assembly .lab .caption b,.assembly .lab .caption span{display:inline;font:12px golos-text}
+.assembly .lab .caption span{margin-left:10px;color:#625b64}
+.assembly .lab .scene{min-height:300px;width:100%}
+.assembly .lab .copy,.assembly .lab .s1 .copy{width:100%;padding:75px 7% 56px}
+.assembly .lab .s0 #result,.assembly .lab .s1 #result{font-size:8vw}
+.assembly .lab .s2 #result{font-size:10vw}
+.assembly .lab .scene #result{margin:14px 0}
+.assembly .lab .scene #result.long{font-size:6vw}
+.assembly .lab .copy>span{font-size:13px}
+.assembly .lab .copy small{font-size:9px}
+.assembly .mast{top:7%;left:7%;gap:10px}
+.assembly .mast small{font-size:11px;padding-left:10px}
+.assembly .photos{order:1;position:relative;width:94%;height:auto;flex-direction:row;margin:-32px auto 0;right:auto;gap:3%}
+.assembly .photos button{padding:4px;width:31.3%}
+.assembly .photos button span{font-size:11px;padding:3px 0}
+.assembly .photos button[aria-pressed=true]:after{width:6px;height:6px;right:5px;bottom:10px}
+.assembly .lab .transport{width:100%;gap:10px;font-size:13px}
+.assembly .transport button,.assembly .transport label{min-width:65px}
+
+
+}
+@media(max-width:370px){.assembly .signature .actions{font-size:13px}
+.assembly .signature .btn{padding:0 8px}
+.assembly .photos button span{font-size:10px}
+.assembly .photos button[aria-pressed=true]:after{display:none}
+}
+.assembly .lab .scene .flight{position:absolute;inset:0;object-fit:cover;object-position:50% 56%;width:100%;height:100%;z-index:1;pointer-events:none}
+.assembly .lab .scene .slices>div{background-size:500% auto}
+
+@media(max-width:767px){.assembly .lab .transport label{white-space:nowrap;min-width:76px}
+.assembly .lab .transport{gap:7px}
+.assembly .photos{width:90%}
+.assembly .lab .scene .slices>div{background-size:auto 100%}
+
+}
+@media(max-width:370px){.assembly .photos{width:85%}
+.assembly .signature h1{font-size:9.35vw}
+.assembly .lab .transport{font-size:12px}
+.assembly .lab .transport label{min-width:65px}
+}
+.assembly .lab .scene .slices>div{background:none;position:relative;overflow:hidden}
+.assembly .slices i{position:absolute;width:500%;height:100%;left:calc(-100% * var(--n));background:var(--shot) center 56%/cover}
+.assembly .lab .s1 .slices i,.assembly .lab .s1 .flight{background-position:72% 45%;object-position:72% 45%}
+
+@media(max-width:767px){.assembly .lab .s1 .slices i,.assembly .lab .s1 .flight{background-position:30% center;object-position:30% center}
+}
+.assembly .signature h1{white-space:normal;line-height:1.15}
+.assembly .signature h1 span{white-space:nowrap}
+.assembly .lab .copy{min-width:0}
+.assembly .lab input{min-width:0}
+
+@media(min-width:768px) and (max-width:1040px){.assembly .lab .caption{display:none}
+.assembly .lab .controls{gap:10px}
+.assembly .tabs{gap:10px}
+.assembly .signature .actions{gap:12px}
+}
+@media(max-width:767px){.assembly .signature h1{font-size:9.25vw}
+.assembly .lab .copy small{font-size:10px!important}
+.assembly .photos button{flex:none}
+.assembly .field{min-width:0}
+.assembly .lab .mast small{font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){.assembly .lab button{transition:none}
+}
+
+/* Reserve the stage until the URL selects the edition. Keep the static example without JS. */
+@media (scripting:enabled){
+  .assembly .lab[data-pending] > :not(.scene),
+  .assembly .lab[data-pending] .scene > :not(.wire){visibility:hidden}
+  .assembly .lab[data-pending] .wire{opacity:1;transform:scaleX(.05)}
+  .assembly:has(.lab[data-pending]) .signature path{stroke-dashoffset:1}
+}

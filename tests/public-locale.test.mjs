@@ -19,6 +19,10 @@ test('external destinations and download assets keep their URLs',()=>{
 });
 test('each localized page has corresponding canonical and alternate URLs',()=>{
  const meta=publicMetadata('/portfolio/chronicle/','Chronicle','An editorial demo','en');
+ assert.equal(meta.twitter.title,meta.title);
+ assert.equal(meta.twitter.description,meta.description);
+ assert.equal(meta.openGraph.locale,'en_US');
+ assert.equal(meta.openGraph.images[0].url,meta.twitter.images[0]);
  assert.equal(meta.alternates.canonical,'/en/portfolio/chronicle/');
  assert.equal(meta.alternates.languages.ru,'/portfolio/chronicle/');
  assert.equal(meta.alternates.languages.en,'/en/portfolio/chronicle/');

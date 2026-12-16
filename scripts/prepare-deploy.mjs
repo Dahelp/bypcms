@@ -13,6 +13,7 @@ await finalizePublicExport(target);
 // Some hosting panels point the demo vhost directly at the primary site's
 // /demo directory. Keep that document root self-contained as well.
 await cp(resolve(target, "_next"), resolve(target, "demo", "_next"), { recursive: true, force: true });
+await cp(resolve(target, "assembly"), resolve(target, "demo", "assembly"), { recursive: true, force: true });
 await cp(resolve(target, "favicon.svg"), resolve(target, "demo", "favicon.svg"));
 for(const folder of ["journal","themes/journal","chronicle","themes/chronicle","focus","themes/focus","atelier","themes/atelier","corporate","themes/corporate","mono","themes/mono","gallery","market","luxe","themes/gallery"])await cp(resolve(target,folder),resolve(target,"demo",folder),{recursive:true});
 await mkdir(resolve(target,"demo","_core"),{recursive:true});

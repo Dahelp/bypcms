@@ -4,6 +4,9 @@ import "./panel-system.css";
 import "./workspace-common.css";
 import "./workspace-menu.css";
 import "./panel-tables.css";
+import "./author.css";
+import "./panel-press.css";
+import "./accessibility.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(

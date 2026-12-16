@@ -3,7 +3,12 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import ts from 'typescript';
 const transpile=path=>ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-const data={exports:{}};new Function('module','exports',transpile('../app/demo/demo-data.ts'))(data,data.exports);
+const data={exports:{}};
+const readiness=JSON.parse(readFileSync(new URL('../server/_core/module-readiness.json',import.meta.url),'utf8'));
+new Function('require','module','exports',transpile('../app/demo/demo-data.ts'))(name=>{
+  assert.equal(name,'../modules/data');
+  return {publicModules:readiness.modules};
+},data,data.exports);
 const module={exports:{}};new Function('require','module','exports',transpile('../app/demo/media-store.ts'))(name=>{assert.equal(name,'./demo-data');return data.exports;},module,module.exports);
 const {queryMedia,validateMediaFile,mediaDetails,seedMedia,MEDIA_PAGE_SIZE,MAX_MEDIA_BYTES,mediaError}=module.exports;
 const filters={query:'',sort:'newest',type:'image',period:'all',origin:'all',page:1};

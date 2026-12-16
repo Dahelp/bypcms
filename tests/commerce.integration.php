@@ -18,6 +18,9 @@ function control(array $body=[]):array{$options=['http'=>['method'=>$body?'POST'
 function input(array $extra=[]):array{return array_replace(['accept_terms'=>true,'accept_privacy'=>true,'legal_version'=>'2026-11-13.1','edition'=>'content','term'=>'annual','domain'=>'qa.example.test','modules'=>[],'services'=>[],'operation_id'=>bin2hex(random_bytes(16))],$extra);}
 function paid(array $order):array{global $commerce;$id=$order['attempt']['provider_id'];control(['id'=>$id,'patch'=>['status'=>'succeeded','paid'=>true]]);$commerce->webhook(['type'=>'notification','event'=>'payment.succeeded','object'=>['id'=>$id]]);return $commerce->view((int)$order['id']);}
 $email='commerce-'.bin2hex(random_bytes(5)).'@example.test';$buyer=$db->insert('INSERT INTO byp_customer_accounts(email,name,password_hash,created_at) VALUES(?,?,?,NOW())',[$email,'Commerce QA',password_hash('BYPCMS-QA-Buyer-2026',PASSWORD_DEFAULT)]);
+// Legacy orders predate automatic invoice issuance, even when a prior test enabled it.
+$commerce->invoices->bank->save(['enabled'=>false]);
+control(['test'=>true,'next'=>'normal','mail'=>'accept']);
 $commerce->settings->save(['payments_enabled'=>false,'smtp_enabled'=>false,'clear_shop_secret'=>true],$db);
 check(!$commerce->available(),'disabled until configured');
 rejects(fn()=>$commerce->settings->save(['payments_enabled'=>true],$db),'missing keys rejected');
@@ -30,6 +33,13 @@ rejects(fn()=>$commerce->quote(input(['modules'=>['imaginary']])),'unknown modul
 rejects(fn()=>$commerce->quote(input(['edition'=>'imaginary'])),'unknown edition rejected');
 check($commerce->quote(input(['modules'=>['seo']]))['amount_minor']===790000,'included SEO never double billed');
 rejects(fn()=>$commerce->quote(input(['modules'=>['analytics']])),'unaccepted add-on cannot be sold despite database price');
+$probe=new BYPCMS\Core\PaymentGateway($commerce->settings->get(),$config);
+$probe->checkShop();
+$postsBefore=control(['test'=>false])['posts'];
+try{
+    rejects(fn()=>$probe->request('POST','payments',[],bin2hex(random_bytes(16))),'live merchant rejected before a test charge');
+    check(control()['posts']===$postsBefore,'mode mismatch sends no payment request');
+}finally{control(['test'=>true]);}
 $in=input();$order=legacyCreate($buyer,$in);$id=(int)$order['id'];
 check(legacyCreate($buyer,$in)['id']==$id,'double create same order');
 rejects(fn()=>legacyCreate($buyer,array_replace($in,['domain'=>'different.test'])),'changed payload cannot reuse operation');

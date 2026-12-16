@@ -42,3 +42,16 @@ test('auth probing and failed logins do not recursively trigger a session event'
   try{await assert.rejects(panelRequest('auth.me',{},'',false));await assert.rejects(panelRequest('auth.login',{method:'POST',body:'{}'},'',false));assert.equal(events,0);}
   finally{globalThis.fetch=fetchBefore;globalThis.window=windowBefore;}
 });
+
+
+test('empty, invalid and diagnostic responses are safe to display, then a retry can succeed',async()=>{
+  const original=globalThis.fetch;
+  try{
+    for(const [status,body] of [[404,""],[200,"<html>Bad gateway</html>"],[503,'{"error":"Internal stack"}'],[400,'{"error":"SQLSTATE[HY000]"}']]){
+      globalThis.fetch=async()=>new Response(body,{status});
+      await assert.rejects(panelRequest('owner.status'),e=>e.status===status&&e.message.startsWith("Не удалось загрузить данные"));
+    }
+    globalThis.fetch=async()=>new Response('{"ok":true,"orders":[]}');
+    assert.deepEqual((await panelRequest('owner.status')).orders,[]);
+  }finally{globalThis.fetch=original}
+});

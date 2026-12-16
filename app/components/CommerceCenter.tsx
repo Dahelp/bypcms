@@ -1,4 +1,5 @@
 "use client";
+import {requestPanelEndpoint} from "./panel-api";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import CommerceInvoicePanel,{BankInvoiceSettings,type Bank} from "./CommerceInvoicePanel";
 import CommerceMailPanel,{type Mail} from "./CommerceMailPanel";
@@ -30,23 +31,17 @@ export default function CommerceCenter({csrf,view}:{csrf:string;view:CommerceVie
  const[data,setData]=useState<State|null>(null),[settings,setSettings]=useState<Settings>({}),[secrets,setSecrets]=useState({shop_secret:"",smtp_password:""}),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[providerId,setProviderId]=useState("");
  const[testMailId,setTestMailId]=useState(0),[testTarget,setTestTarget]=useState("owner");
  const running=useRef(false),testOperation=useRef("");
- const request=useCallback(async<T,>(action:string,body?:unknown):Promise<T>=>{const r=await fetch("/commerce/index.php?action="+action,{method:body===undefined?"GET":"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(120000)});const json=await r.json();if(!r.ok){if(r.status===401||json.details?.code==="csrf_expired")window.dispatchEvent(new CustomEvent("bypcms-panel-session",{detail:r.status===401?401:419}));throw new Error(json.error||"Сервер не подтвердил действие");}return json;},[csrf]);
- const load = useCallback(async (resetSettings = false) => {
-   const query = new URLSearchParams(location.search);
-   const params = new URLSearchParams({
-     page: String(Number(query.get("page")) || 1),
-     q: query.get("q") || "",
-     mail_page: String(Number(query.get("mail_page")) || 1),
-     mail_state: query.get("mail_state") || "",
-     mail_order: String(Number(query.get("mail_order")) || 0),
-   });
-   if (query.has("order")) params.set("order", String(Number(query.get("order"))));
-   if (query.get("source") === "comparison") params.set("source", "comparison");
-   const result = await request<State>("owner.status&" + params);
-   setData(result);
-   if (resetSettings) setSettings(result.settings);
- }, [request]);
- useEffect(()=>{void Promise.resolve().then(()=>{void load(true).catch(e=>setError(e.message));});},[load]);
+ const request=useCallback(async<T,>(action:string,body?:unknown):Promise<T>=>{return requestPanelEndpoint<T>("/commerce/index.php?action="+action,{method:body===undefined?"GET":"POST",body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(120000)},csrf);},[csrf]);
+ const load=useCallback(async(resetSettings=false)=>{const query=new URLSearchParams(location.search);const result=await request<State>("owner.status&page="+(Number(query.get("page"))||1)+"&q="+encodeURIComponent(query.get("q")||"")+"&mail_page="+(Number(query.get("mail_page"))||1)+"&mail_state="+encodeURIComponent(query.get("mail_state")||"")+"&mail_order="+(Number(query.get("mail_order"))||0)+(query.get("source")==="comparison"?"&source=comparison":"")+(query.has("order")?"&order="+Number(query.get("order")):""));if(!Array.isArray(result.orders)||!Array.isArray(result.outbox)||!result.settings)throw new Error("Раздел загрузился не полностью. Повторите загрузку.");setData(result);if(resetSettings)setSettings(result.settings);},[request]);
+ const retry=useCallback(async()=>{
+   if(running.current)return;
+   running.current=true;
+   setBusy(true);
+   try{await load(true);setError("");}
+   catch(e){setError(e instanceof Error?e.message:"Не удалось загрузить раздел.");}
+   finally{running.current=false;setBusy(false);}
+ },[load]);
+ useEffect(()=>{void Promise.resolve().then(retry);},[retry]);
 
  async function run(action:string,body:unknown,success:string){if(running.current)return;running.current=true;setBusy(true);setError("");setNotice("");try{const result=await request<{mail_id?:number;mail?:{state:string};result?:{skipped?:boolean}}>(action,body);if(action==="owner.mail.test"&&result.mail_id)setTestMailId(result.mail_id);setNotice(action==="owner.mail.test.process"?`Тестовое письмо №${testMailId}: ${result.mail?.state==="accepted"?"принято SMTP; проверьте почтовый ящик":result.mail?.state==="retry"?"временная ошибка, повтор по расписанию":result.mail?.state==="uncertain"?"приём не подтверждён — проверьте получателя перед повтором":result.mail?.state==="failed"?"ошибка SMTP; откройте историю письма":result.mail?.state||"проверьте очередь"}`:result.result?.skipped?"Другой цикл уже выполняется. Дождитесь завершения и обновите статус.":success);await load(action==="owner.settings");if(action==="owner.settings")setSecrets({shop_secret:"",smtp_password:""});if(action==="owner.mail.test")testOperation.current="";}catch(e){setError(e instanceof Error?e.message:"Не удалось завершить запрос. Повторите проверку.");}finally{running.current=false;setBusy(false);}}
  const update=(key:string,value:string|number|boolean)=>setSettings(old=>({...old,[key]:value}));
@@ -54,7 +49,12 @@ export default function CommerceCenter({csrf,view}:{csrf:string;view:CommerceVie
  const secret=(key:"shop_secret"|"smtp_password",label:string)=><div className="commerceSecretField"><label>{label}<input type="password" value={secrets[key]} autoComplete="new-password" placeholder={settings[key+"_saved"]?"Сохранён. Оставьте пустым, чтобы не менять":"Введите секрет подключения"} onChange={e=>setSecrets(old=>({...old,[key]:e.target.value}))}/></label><label className="commerceCheck commerceSecretClear"><input type="checkbox" checked={!!settings["clear_"+key]} onChange={e=>update("clear_"+key,e.target.checked)}/><span>Удалить сохранённый секрет</span></label></div>;
 
  async function bulk<T extends{id:number}>(rows:T[],action:string){const result:PanelBulkResult={succeeded:[],failed:[]};for(const row of rows)try{await request(action,{id:row.id});result.succeeded.push(row.id);}catch(e){result.failed.push({id:row.id,error:e instanceof Error?e.message:"Запрос не подтверждён"});}return refreshAfterBulk(result,()=>load());}
- if(!data)return <section className="licenseWorkspace"><p role={error?"alert":"status"}>{error||"Загрузка выбранного раздела…"}</p><button onClick={()=>void load(true).catch(e=>setError(e.message))}>Повторить загрузку</button></section>;
+ if(!data)return <section className="licenseWorkspace panelLoad" aria-busy={busy||!error}>
+  {error?<><h2>Раздел временно недоступен</h2>
+   <p role="alert">{error}</p>
+   <button type="button" disabled={busy} onClick={retry}>{busy?"Загружаем…":"Повторить загрузку"}</button></>
+   :<p role="status">Загружаем данные…</p>}
+ </section>;
  const ordersHref = (page:number, query=data.query) => panelHref({
    section:"payments", page:page>1?page:undefined, q:query||undefined,
    source:data.comparison_only?"comparison":undefined,

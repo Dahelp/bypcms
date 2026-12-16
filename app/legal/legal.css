@@ -1,1 +1,56 @@
-.legalPage{background:#f4f5f0;min-height:100vh}.legalContent{max-width:1000px;padding-block:48px 72px;overflow-wrap:anywhere}.legalContent>header h1{font-size:clamp(32px,4vw,54px);line-height:1.15;letter-spacing:-.04em;margin:18px 0}.legalContent p{line-height:1.8;color:#465041}.legalContent small{color:#677260}.legalContent>nav{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0}.legalContent>nav a{padding:10px 14px;background:#fff;border:1px solid #d7dfcf;border-radius:8px;min-height:44px}.legalContent a{color:#4e42a2;text-decoration:underline;text-underline-offset:3px}.legalContent a[aria-current=page]{background:#e6eddb;font-weight:750}.legalContent>section{padding:28px;background:white;border:1px solid #dce2d5;border-radius:12px;margin:20px 0}.legalContent h2{font-size:23px;line-height:1.4}.legalContent>footer{display:flex;gap:24px;flex-wrap:wrap;padding-top:24px}@media(max-width:600px){.legalContent{width:calc(100% - 32px);padding-top:28px}.legalContent>section{padding:20px}.legalContent>nav{display:grid}.legalContent h2{font-size:21px}}
+.legalPage .breadcrumbs{width:min(90%,1170px);white-space:normal;overflow:visible;padding:12px 0;color:#625b64;align-items:baseline;font-family:golos-text,sans-serif}
+.legalPage .breadcrumbs span:first-child{flex-shrink:0}
+.legalPage .breadcrumbs b{color:#291d32;font-weight:550}
+.legalPage .breadcrumbs a:hover{color:#ab321c}
+.folio small{display:flex;flex-wrap:wrap;gap:4px 14px}
+.folio{width:min(90%,1170px);margin:38px auto 110px;color:#291d32;font:16px/1.65 golos-text,sans-serif;overflow-wrap:anywhere}
+.folioTabs{display:flex;gap:4px}
+.folioTabs a{background:#eae3d9;padding:14px 2.2%;border-radius:8px 8px 0 0;font-weight:550;transition:background .2s}
+.folioTabs span,.folioLayout nav span{margin-right:12px;font-variant-numeric:tabular-nums;color:#a02e18}
+.folioTabs a:hover{background:#f9dcc8}
+.folioTabs a[aria-current]{background:#ffc7a6}
+.folio>header{padding:clamp(26px,4vw,64px);background:#ffc7a6;position:relative;isolation:isolate;overflow:hidden}
+.folio>header:after{content:"";position:absolute;inset:0 -6% 0 65%;background:url(/assembly/pen.webp) left center/auto 100% no-repeat;mix-blend-mode:multiply;z-index:-1}
+.folio small{font-size:13px;font-weight:550}
+.folio h1{font:500 clamp(38px,4.2vw,66px)/1.08 literata,serif;letter-spacing:-.05em;max-width:66%;margin:24px 0}
+.folio header p{max-width:63%;margin:0;font-size:18px}
+.folioLayout{display:grid;grid-template-columns:28% minmax(0,1fr);gap:8%;align-items:start;margin:60px 4% 0}
+.folioLayout aside{position:sticky;top:24px;max-height:calc(100dvh - 48px);overflow:auto}
+.folio h2{font:500 clamp(25px,2.4vw,36px)/1.22 literata,serif;letter-spacing:-.035em;margin:0 0 20px}
+.folio aside h2{font-size:23px}
+.folioLayout nav a{display:flex;align-items:baseline;border-top:1px solid #291d3236;padding:11px 2px;font-size:15px;position:relative}
+.folioLayout nav a:before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:#ab321c;transform:scaleX(0);transform-origin:left}
+.folioLayout nav a[aria-current]:before{transform:none}
+.folioLayout nav a[aria-current],.folio a:hover,.folio h2 i{color:#ab321c}
+.folio button,.folio footer a{background:none;border:none;padding:10px 0;text-decoration:underline;text-underline-offset:5px;font:500 15px/1.6 golos-text,sans-serif;color:#942913;cursor:pointer}
+.folio button{margin-top:16px;text-align:left}
+.folio section{scroll-margin:32px;padding:0 0 30px}
+.folio section+section{padding-top:32px;border-top:1px solid #291d3236}
+.folio section p{font-size:18px;margin:0 0 1em}
+.folio footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:2px solid;padding-top:20px}
+@media(prefers-reduced-motion:no-preference){
+ .folioLayout nav a:before{transition:transform .32s ease-out}
+ .folio>header:after{animation:folioPen .7s ease-out}
+ @keyframes folioPen{from{transform:translate(24px,-16px);opacity:0}}
+}
+@media(max-width:850px){
+ .folioTabs{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+ .folioTabs a{padding:12px 6px;border-radius:0;font-size:14px}
+ .folioTabs span{margin-right:5px}
+ .folio>header{padding:24px 18px}
+ .folio>header:after{display:none}
+ .folio h1,.folio header p{max-width:none}
+ .folio h1{font-size:clamp(24px,7.6vw,45px)}
+ .folioLayout{display:block;margin:32px 0}
+ .folio aside{position:static;max-height:none;margin-bottom:32px}
+ .folio section p,.folio header p{font-size:16px}
+}
+@media print{
+ body:has(.legalPage),.folio>header{background:white}
+ .legalPage>:not(.folio),.folioTabs,.folio aside,.folio footer,.folio>header:after{display:none}
+ .folio,.folioLayout,.folio>header,.folio h1,.folio header p{display:block;margin:0 0 12pt;width:100%;max-width:none;padding:0}
+ .folio h1{font-size:22pt}
+ .folio h2{font-size:16pt;break-after:avoid}
+ .folio section p,.folio header p{font-size:11pt}
+ .folio section,.folio section+section{padding:10pt 0 0}
+}

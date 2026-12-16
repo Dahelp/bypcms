@@ -9,6 +9,13 @@ function rejects(callable $fn,string $why):void{try{$fn();}catch(Throwable $e){c
 foreach([1,99,100,790000,1990000,9999999999]as $minor)check(Gateway::minor(Gateway::amount($minor))===$minor,'money roundtrip without floats');
 foreach(['1e3','1,00','-1.00','01.00','1.001','1.0','NaN','1000000000.00']as $bad)rejects(fn()=>Gateway::minor($bad),'ambiguous provider money rejected');
 foreach([0,-1,10000000000]as $bad)rejects(fn()=>Gateway::amount($bad),'invalid order amount rejected');
+$shop=['account_id'=>'12345','status'=>'enabled','test'=>true];
+$testShop=new Gateway(['shop_id'=>'12345','mode'=>'test'],[]);
+$testShop->validateShop($shop);
+foreach([['test'=>false],['test'=>'true'],['test'=>null],['account_id'=>'67890'],['status'=>'disabled']] as $change)rejects(fn()=>$testShop->validateShop(array_replace($shop,$change)),'wrong shop, status or mode rejected');
+$liveShop=new Gateway(['shop_id'=>'12345','mode'=>'live'],[]);
+$liveShop->validateShop(array_replace($shop,['test'=>false]));
+rejects(fn()=>$liveShop->validateShop($shop),'test store cannot pass live check');
 $gateway=new Gateway([],['app'=>['debug'=>false]]);
 foreach(['https://yoomoney.ru/checkout/payments/v2/contract','https://payment.yookassa.ru/checkout']as $url)check($gateway->confirmation($url)===$url,'provider redirect allowed');
 foreach(['http://yoomoney.ru/','https://yoomoney.ru.evil.test/','https://yoomoney.ru@evil.test/','javascript:alert(1)','https://yookassa.ru:8443/','http://127.0.0.1:8049/pay/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa']as $url)rejects(fn()=>$gateway->confirmation($url),'untrusted redirect rejected');

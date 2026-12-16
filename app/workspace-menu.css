@@ -17,14 +17,14 @@
 }
 :is(.realDemo,.ownerApp,.cms) .workspaceMenu.workspaceMenu .workspaceMenuBrand>b{
   display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
-  margin:0;border-radius:10px;background:#caff3d;color:#171914;
+  margin:0;border-radius:10px;background:#ffc7a6;color:#171914;
   font-size:15px!important;font-weight:900!important;line-height:1!important;
 }
 :is(.realDemo,.ownerApp,.cms) .workspaceMenu.workspaceMenu .workspaceMenuBrand>span,
 :is(.realDemo,.ownerApp,.cms) .workspaceMenu.workspaceMenu .workspaceMenuBrand>i{
   display:block;margin:0;color:#8d9187;font-size:12px!important;font-weight:900!important;font-style:normal;line-height:1.45!important;letter-spacing:normal!important;
 }
-:is(.realDemo,.ownerApp,.cms) .workspaceMenu.workspaceMenu .workspaceMenuBrand>i{margin-left:auto;color:#caff3d}
+:is(.realDemo,.ownerApp,.cms) .workspaceMenu.workspaceMenu .workspaceMenuBrand>i{margin-left:auto;color:#ffc7a6}
 :is(.realDemo,.ownerApp,.cms) .workspaceMenu.workspaceMenu .workspaceMenuBrand>span{width:auto;height:auto;padding:0;border-radius:0;background:transparent}
 :is(.realDemo,.ownerApp,.cms) .workspaceMenu.workspaceMenu nav{display:grid;flex:0 0 auto;gap:4px;width:100%;margin:0;padding:0}
 :is(.realDemo,.ownerApp,.cms) .workspaceMenu.workspaceMenu .workspaceMenuGroup{

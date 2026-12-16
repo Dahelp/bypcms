@@ -1,1 +1,14 @@
-.conceptViewer{min-height:100vh;background:#f5f5f1;color:#192018;font-family:Inter,Arial,sans-serif}.conceptViewer>header{height:58px;background:#191d18;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:16px}.conceptViewer>header>div{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800}.conceptViewer>header a{background:#caff3d;color:#191d18;width:28px;height:28px;border-radius:7px;display:grid;place-items:center}.conceptViewer>header b{color:#aeb5aa;font-weight:500}.conceptViewer nav{display:flex;gap:5px}.conceptViewer nav button{border:1px solid #5c6459;background:transparent;color:#fff;padding:6px 9px;border-radius:5px;cursor:pointer;font-size:11px}.conceptViewer nav button.active{background:#caff3d;border-color:#caff3d;color:#191d18}.conceptViewer iframe{border:0;width:100%;height:calc(100vh - 58px);display:block;background:white}.conceptViewer>section{max-width:650px;padding:90px 24px;margin:auto}.conceptViewer>section p{color:#7c65d5;font-size:11px;letter-spacing:.14em;font-weight:800}.conceptViewer>section h1{font-size:clamp(32px,5vw,58px);line-height:1.08;letter-spacing:-.055em}.conceptViewer>section span{color:#777e73}
+.conceptViewer{min-height:100dvh;background:#f8f5ee;color:#291d32;font-family:golos-text,sans-serif;display:flex;flex-direction:column}
+.conceptViewer>header{min-height:64px;background:#291d32;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 5%;gap:16px;flex-wrap:wrap}
+.conceptViewer .brand{display:flex;align-items:center;gap:6px;font:700 24px literata,serif;letter-spacing:-.05em}
+.conceptViewer .brand b,.conceptViewer .brand svg{color:#ffc7a6}
+.conceptViewer nav{display:flex;gap:5px;flex-wrap:wrap}
+.conceptViewer nav button{min-width:44px;min-height:44px;cursor:pointer}
+.conceptViewer nav button.active{background:#ffc7a6;color:#291d32}
+.conceptViewer iframe{border:0;width:100%;flex:1;height:100%;display:block;background:white}
+.conceptViewer:has(iframe){height:100dvh}
+.conceptViewer section small{color:#a6311d;font-size:13px;font-weight:600;letter-spacing:.1em}
+.conceptViewer section h1{margin-top:16px}
+.conceptViewer .pressMark{font-style:italic;color:#ab321c;background:#ffc7a6;padding:4% 5% 7% 3%;transform:rotate(-5deg);box-shadow:6px 6px #291d32}
+.conceptViewer section a{color:#291d32}
+.conceptViewer section p+a{color:white}

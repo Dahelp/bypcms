@@ -109,7 +109,7 @@ export default function PanelTable<T>({ label, rows, columns, rowId, rowLabel, a
     finally { running.current = false; setBusy(false); }
   }
   return <section className="panelTable" aria-label={label}>
-    <div className="panelSelectionBar" aria-busy={busy}><span aria-live="polite">{selected.length ? `Выбрано: ${selected.length} из ${rows.length}` : `Записей: ${rows.length}`}</span>
+    <div className="panelSelectionBar" aria-busy={busy}><span aria-live="polite">{selected.length ? `На странице выбрано ${selected.length} из ${rows.length}` : `Записей: ${rows.length}`}</span>
       {selected.length > 0 ? <div className="panelBulkControls"><label className="panelVisuallyHidden" htmlFor={controlsId}>Действие для выбранных: {label}</label><select id={controlsId} value={actionId} disabled={locked} onChange={event => { setActionId(event.target.value); setOutcome(null); }}><option value="">Выберите действие</option>{availableActions.map(action => <option key={action.id} value={action.id}>{action.label}</option>)}</select>
         <button ref={applyButton} type="button" className="panelBulkApply" disabled={!actionId || locked} onClick={() => { const action = availableActions.find(action => action.id === actionId); if (!action || running.current) return; if (action.confirmation || action.danger) setConfirmation({ action, rows: selectedRows }); else void execute(action, selectedRows); }}>{busy ? "Выполняется…" : `Применить (${selected.length})`}</button>
         <button type="button" disabled={locked} onClick={() => setSelection(new Set())}>Снять выбор</button></div> : <span>Выбор всех — на текущей странице</span>}

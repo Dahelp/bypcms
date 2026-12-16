@@ -33,6 +33,8 @@ return [
         license_hint VARCHAR(40) NOT NULL,
         domain VARCHAR(190) NULL,
         edition VARCHAR(80) NOT NULL,
+        license_term VARCHAR(30) NOT NULL DEFAULT "annual",
+        purchase_price DECIMAL(12,2) NOT NULL DEFAULT 0,
         core_version VARCHAR(40) NOT NULL,
         installed_version VARCHAR(40) NULL,
         entitlements LONGTEXT NULL,

@@ -29,6 +29,6 @@ $valid=$recovery->valid($token);
 ob_start();if($valid):?>
 <p><?= public_text('Задайте новый пароль от 12 символов. После сохранения потребуется войти заново. Старые сеансы кабинета будут завершены.') ?></p>
 <form method="post" action="/account/reset.php"><input type="hidden" name="csrf" value="<?= $e($_SESSION['customer_recovery_csrf']) ?>"><input type="hidden" name="form_key" value="<?= $e(hash_hmac('sha256',$token,$_SESSION['customer_recovery_csrf'])) ?>"><label><?= public_text('Новый пароль') ?><input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="72"></label><label><?= public_text('Повторите пароль') ?><input name="confirmation" type="password" autocomplete="new-password" required minlength="12" maxlength="72"></label><button><?= public_text('Сохранить новый пароль') ?></button></form>
-<?php else: if(!$error):?><p class="error" role="alert"><?= $e(\BYPCMS\Core\CustomerRecovery::INVALID) ?></p><?php endif;endif ?>
+<?php else: if(!$error):?><p class="error" role="alert"><?= $e(public_t(\BYPCMS\Core\CustomerRecovery::INVALID)) ?></p><?php endif;endif ?>
 <p><a href="/account/forgot.php"><?= public_text('Запросить новую ссылку') ?></a></p><p><a href="/account/"><?= public_text('Вернуться ко входу') ?></a></p>
 <?php customer_recovery_page(public_t('Новый пароль'),(string)ob_get_clean(),$error);

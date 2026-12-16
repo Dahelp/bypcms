@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useStat
 import { panelRequest, PanelRequestError } from "./panel-api";
 import { clearPanelDrafts, PanelDraftUser } from "./PanelDraftForm";
 import "./panel-session.css";
+import {PanelMark} from "./PanelNavigation";
 
 export type PanelUser = { id: number; name: string; email: string; role: string; role_name: string; content_admin?:string };
 type Session = { user: PanelUser; csrf: string };
@@ -81,7 +82,7 @@ export function PanelSessionGate({ session, owner = false, children }: { session
   const denied = owner && session.phase === "active" && session.user?.role !== "owner";
   const active = session.phase === "active" && !denied;
   return <>
-    {!active && <main className="panelSessionGate"><section><a href="/" className="panelSessionBrand">B · BYPCMS {owner ? "Owner" : "Admin"}</a>
+    {!active && <main className="panelSessionGate"><section><a href="/" className="panelSessionBrand"><PanelMark/><small>{owner ? "Owner" : "Admin"}</small></a>
       {session.phase === "loading" ? <p role="status">Проверяем сессию…</p> : denied ? <><h1>Недостаточно прав</h1><p>Этот раздел доступен владельцу платформы.</p>{session.error && <p role="alert">{session.error}</p>}<a href="/admin/">В панель сайта</a><button disabled={session.busy} onClick={() => void session.logout()}>Выйти из учётной записи</button></> : session.phase === "error" ? <><h1>Панель временно недоступна</h1><p role="alert">{session.error}</p><button onClick={() => void session.retry()}>Повторить подключение</button></> : <form onSubmit={session.login}><h1>{session.user ? "Продолжить работу" : "Войти в BYPCMS"}</h1><p>После входа откроется запрошенная страница.</p>{session.error && <p role="alert">{session.error}</p>}<label>Email<input name="email" type="email" autoComplete="username" defaultValue={session.user?.email} required /></label><label>Пароль<input name="password" type="password" autoComplete="current-password" required /></label><button disabled={session.busy}>{session.busy ? "Входим…" : "Войти в панель"}</button></form>}
     </section></main>}
     {active && session.error && <div className="panelSessionWarning" role="alert">{session.error}<button onClick={() => void session.retry()}>Повторить подключение</button></div>}

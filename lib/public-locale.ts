@@ -20,6 +20,9 @@ export function publicMetadata(path: string, title: string, description: string,
   return {
     title, description,
     alternates: { canonical: localeHref(path, locale), languages: { ru: localeHref(path, "ru"), en: localeHref(path, "en"), "x-default": localeHref(path, "ru") } },
-    openGraph: { title, description, locale: locale === "en" ? "en_US" : "ru_RU", alternateLocale: locale === "en" ? "ru_RU" : "en_US", url: localeHref(path, locale) },
+    twitter: { card: "summary_large_image" as const, title, description, images: ["/og.png"] },
+    openGraph: { title, description, type: "website" as const,
+      images: [{ url: "/og.png", width: 1672, height: 943, alt: "BYPCMS" }],
+      locale: locale === "en" ? "en_US" : "ru_RU", alternateLocale: locale === "en" ? "ru_RU" : "en_US", url: localeHref(path, locale) },
   };
 }

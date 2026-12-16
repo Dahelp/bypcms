@@ -1,4 +1,5 @@
 "use client";
+import PanelNavigation,{PanelMark} from "../components/PanelNavigation";
 import PanelRouteLoading from "../components/PanelRouteLoading";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -264,8 +265,8 @@ export default function AdminPage() {
 
   return (
     <PanelSessionGate session={session}>{user && (waitingForRoute?<PanelRouteLoading error={error} onRetry={()=>{if(route?.has("module"))void loadConfiguration();else void loadPages();}}/>:<main className="cms">
-      <aside className="cmsSidebar workspaceMenu">
-        <Link href="/" className="cmsBrand workspaceMenuBrand"><b>B</b><span>BYPCMS</span><i>Admin</i></Link>
+      <PanelNavigation className="cmsSidebar" title="Admin">
+        <Link href="/" className="cmsBrand workspaceMenuBrand"><PanelMark/><i>Admin</i></Link>
         <nav aria-label="Разделы CMS">
           {navigation.map(([key, label]) => (
             <a key={key} href={sectionHref(key)} aria-label={label} title={label} aria-current={active === key ? "page" : undefined} className={active === key ? "active" : ""}>
@@ -276,14 +277,14 @@ export default function AdminPage() {
         <div className="cmsUser workspaceMenuStatus">
           <span>{user.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span>
           <div><strong>{user.name}</strong><small>{user.role_name}</small></div>
-          <button type="button" onClick={() => void session.logout()} aria-label="Выйти"><WorkspaceIcon symbol="↗"/></button>
-        </div>
-      </aside>
+          </div>
+        <button type="button" className="workspaceMenuExit" disabled={session.busy} onClick={()=>void session.logout()}>Выйти</button>
+      </PanelNavigation>
 
       <section className="cmsMain">
         <header className="cmsTopbar">
           <div><span className="projectBadge">B</span><p><strong>{clientInstallation?`BYPCMS ${editionLabel}`:"BYPCMS Platform"}</strong><small>{clientInstallation?"Клиентская CMS":"Платформа"} · версия {dashboard?.health.core || "…"}</small></p></div>
-          <div><NotificationDropdown /><a href="/" target="_blank">Открыть сайт <WorkspaceIcon symbol="↗"/></a></div>
+          <div><NotificationDropdown /><a href="/" target="_blank">Открыть сайт </a></div>
         </header>{user?.role==="owner"&&user.content_admin&&active!=="updates"&&<ClientReleaseNotice csrf={csrf}/>}
 
         <div className={`cmsContent ${createOpen||editingPage||editingModule?"editorRouteOpen":""}`}>
@@ -313,7 +314,7 @@ export default function AdminPage() {
 
               <div className="dashboardPanels">
                 <article className="recentPanel">
-                  <header><div><p>КОНТЕНТ</p><h2>Последние страницы</h2></div><a className="panelLinkButton" href={sectionHref("content")}>Все страницы <WorkspaceIcon symbol="→"/></a></header>
+                  <header><div><p>КОНТЕНТ</p><h2>Последние страницы</h2></div><a className="panelLinkButton" href={sectionHref("content")}>Все страницы </a></header>
                   <PanelTable bulkActions={pageBulkActions} label="Последние страницы" rows={dashboard?.recent_pages ?? []} rowId={page => page.id} rowLabel={page => page.title} columns={[
                     { key: "title", label: "Название", render: page => <span className="panelCellText"><a href={pageHref(page)}>{page.title}</a><small>/{page.slug}</small></span> },
                     { key: "status", label: "Статус", render: page => <em>{pageStatuses[page.status] || page.status}</em> },
@@ -382,12 +383,12 @@ export default function AdminPage() {
       {createOpen && (
         <div className="cmsEditorPage">{error&&<p className="systemError" role="alert">{error}</p>}
           <PanelDraftForm draftId="new-page" className="cmsEditorForm workspaceEditorForm" onSubmit={createPage}>
-            <header><a className="editorBack" href={sectionHref("content")}><WorkspaceIcon symbol="←"/> К страницам</a><div><p>НОВЫЙ МАТЕРИАЛ</p><h2>Создать страницу</h2></div></header><div className="editorFormSurface">
+            <header><a className="editorBack" href={sectionHref("content")}> К страницам</a><div><p>НОВЫЙ МАТЕРИАЛ</p><h2>Создать страницу</h2></div></header><div className="editorFormSurface">
             <label>Заголовок<input name="title" required placeholder="Например, О компании" /></label>
             <label>URL<input name="slug" required pattern="[a-z0-9][a-z0-9\-/]*" placeholder="about" /></label>
             <label>Краткое описание<textarea name="excerpt" rows={4} placeholder="Описание страницы для списка и SEO" /></label>
             <label>Статус<select name="status"><option value="draft">Черновик</option><option value="published">Опубликовать</option></select></label>
-            <button type="submit" className="saveButton">Создать страницу <WorkspaceIcon symbol="→"/></button>
+            <button type="submit" className="saveButton">Создать страницу </button>
           </div></PanelDraftForm>
         </div>
       )}
@@ -395,14 +396,14 @@ export default function AdminPage() {
       {editingPage && (
         <div className="cmsEditorPage">{error&&<p className="systemError" role="alert">{error}</p>}
           <PanelDraftForm draftId="page" className="cmsEditorForm workspaceEditorForm" onSubmit={updatePage}>
-            <header><a className="editorBack" href={sectionHref("content")}><WorkspaceIcon symbol="←"/> К страницам</a><div><p>РЕДАКТОР КОНТЕНТА</p><h2>{editingPage.title}</h2></div></header><div className="editorFormSurface">
+            <header><a className="editorBack" href={sectionHref("content")}> К страницам</a><div><p>РЕДАКТОР КОНТЕНТА</p><h2>{editingPage.title}</h2></div></header><div className="editorFormSurface">
             <label>Заголовок<input name="title" required defaultValue={editingPage.title} /></label>
             <label>URL<input name="slug" required pattern="[a-z0-9][a-z0-9\-/]*" defaultValue={editingPage.slug} /></label>
             <label>Описание<textarea name="excerpt" rows={5} defaultValue={editingPage.excerpt || ""} /></label>
             <label>Содержимое страницы<textarea name="content" rows={10} defaultValue={editingPage.content || ""} placeholder="Основной текст страницы. Можно использовать HTML-разметку." /></label>
             <label>Шаблон<select name="template" defaultValue={editingPage.template || "default"}><option value="default">Стандартная</option><option value="landing">Лендинг</option><option value="catalog">Каталог</option><option value="services">Услуги</option><option value="order">Заказ</option><option value="demo">Демонстрация</option></select></label>
             <label>Статус<select name="status" defaultValue={editingPage.status}><option value="draft">Черновик</option><option value="published">Опубликована</option><option value="archived">Архив</option></select></label>
-            <button type="submit" className="saveButton">Сохранить изменения <WorkspaceIcon symbol="→"/></button>
+            <button type="submit" className="saveButton">Сохранить изменения </button>
           </div></PanelDraftForm>
         </div>
       )}
@@ -410,12 +411,12 @@ export default function AdminPage() {
       {editingModule && (
         <div className="cmsEditorPage">{error&&<p className="systemError" role="alert">{error}</p>}
           <PanelDraftForm draftId="module" className="cmsEditorForm workspaceEditorForm" onSubmit={saveModuleSettings}>
-            <header><a className="editorBack" href={sectionHref("modules")}><WorkspaceIcon symbol="←"/> К модулям</a><div><p>НАСТРОЙКИ МОДУЛЯ</p><h2>{editingModule.name}</h2></div></header><div className="editorFormSurface">
+            <header><a className="editorBack" href={sectionHref("modules")}> К модулям</a><div><p>НАСТРОЙКИ МОДУЛЯ</p><h2>{editingModule.name}</h2></div></header><div className="editorFormSurface">
             <p className="moduleMeta">Ключ: <code>{editingModule.module_key}</code> · версия {editingModule.version}</p>
             <label className="checkSetting"><input name="notifications" type="checkbox" defaultChecked /> Системные уведомления модуля</label>
             <label className="checkSetting"><input name="public_access" type="checkbox" /> Разрешить публичные API-методы</label>
             <label>Записей на странице<input name="records_per_page" type="number" min="5" max="100" defaultValue="20" /></label>
-            <button type="submit" className="saveButton">Сохранить настройки <WorkspaceIcon symbol="→"/></button>
+            <button type="submit" className="saveButton">Сохранить настройки </button>
           </div></PanelDraftForm>
         </div>
       )}

@@ -1,4 +1,5 @@
 // Only the disposable loopback fixture; never sends a real refund.
+import {dirname,join} from 'node:path';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
@@ -10,7 +11,7 @@ for(const action of ['owner.order&id='+fixture.order_id,'owner.refund.approve','
 let page=await fetch(origin+'/account/'),cookie=cookieOf(page),html=await page.text(),csrf=html.match(/name="csrf" value="([a-f0-9]+)"/)[1];
 check(/name="accept_privacy" value="1"/.test(html)&&!/checked[^>]*name="accept_privacy"/.test(html),'separate unselected registration consent');
 let registration=await fetch(origin+'/account/',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf,action:'register',email:'no-consent-'+randomBytes(5).toString('hex')+'@example.test',name:'No consent',password:'BYPCMS-QA-Buyer-2026'})});check(registration.status===200&&(await registration.text()).includes('согласие'),'server rejects absent registration consent');
-const commerce=JSON.parse(await readFile('outputs/acceptance/commerce-result.json','utf8'));
+const commerce=JSON.parse(await readFile(join(dirname(process.argv[2]),'commerce-result.json'),'utf8'));
 const login=await fetch(origin+'/account/',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf,action:'login',email:commerce.email,password:'BYPCMS-QA-Buyer-2026'})});check(login.status===302,'customer login');cookie=cookieOf(login);csrf=(await call('bootstrap',undefined,cookie)).json.csrf;
 const input={edition:'content',term:'annual',domain:'refund-http.example.test',operation_id:randomBytes(16).toString('hex'),legal_version:'2026-11-13.1',accept_terms:true,accept_privacy:true};
 check((await call('create',{...input,accept_privacy:false},cookie,csrf)).r.status===422,'separate consent enforced');check((await call('create',{...input,accept_terms:false},cookie,csrf)).r.status===422,'offer enforced');check((await call('create',{...input,legal_version:'old'},cookie,csrf)).r.status===422,'stale version rejected');

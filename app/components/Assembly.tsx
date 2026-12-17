@@ -30,21 +30,21 @@ export default function Assembly({edition,choose,ready}:{ready:boolean;edition:s
   const index=Math.max(0,publicEditions.findIndex(item=>item.name===edition));
   const [initial,label,brand,category,section,subtitle]=rows[index];
   const title=values[index].trim()||tx("Без названия","Untitled");
-  const animate=useRef(true);
   useLayoutEffect(()=>{
     if(!ready)return;
-    const motion=startAssembly(root.current!,index,en,animate.current);
+    const motion=startAssembly(root.current!,index,en);
     player.current=motion;
-    animate.current=true;
     return ()=>motion.dispose();
   },[index,en,ready]);
   function edit(value:string) {
     player.current?.finish();
     setValues(old=>old.map((v,k)=>k===index?value:v));
   }
-  function select(k:number,play:boolean) {
-    if(k===index){if(play)player.current?.replay();else player.current?.finish();return}
-    animate.current=play;
+  function select(k:number) {
+    if(k===index){
+      player.current?.replay();
+      return;
+    }
     choose(publicEditions[k].name);
   }
   return <div ref={root} className="assembly publicContainer">
@@ -57,7 +57,7 @@ export default function Assembly({edition,choose,ready}:{ready:boolean;edition:s
     <section className="lab" data-pending={ready?undefined:""} aria-label={tx("Пример редактирования","Editing example")}>
       <div className="controls">
         <div className="caption"><b>{tx("Пример","Example")}</b><span>{tx("Правки видны только вам","Only you see these edits")}</span></div>
-        <div className="tabs">{publicEditions.map((item,k)=><button key={item.name} aria-pressed={k===index} onClick={()=>select(k,false)}>{item.name}</button>)}</div>
+        <div className="tabs">{publicEditions.map((item,k)=><button key={item.name} aria-pressed={k===index} onClick={()=>select(k)}>{item.name}</button>)}</div>
         <div className="field"><label className="tag" htmlFor="sample-copy">{label}</label><input id="sample-copy" autoComplete="off" maxLength={64} value={values[index]} onFocus={()=>player.current?.finish()} onChange={event=>edit(event.target.value)}/></div>
         <button className="reset" onClick={()=>edit(initial)}>{tx("Сбросить","Reset")}</button>
       </div>
@@ -68,7 +68,7 @@ export default function Assembly({edition,choose,ready}:{ready:boolean;edition:s
         <div className="copy"><small>{section}</small><div className={"tag"+(title.length>26?" long":"")} id="result" role="img" aria-label={title}><span className="written">{title}</span><span className="pending"/></div><span>{subtitle}</span></div>
         <img className="flight" alt="" src={shots[index]} fetchPriority="high"/>
       </div>
-      <div className="photos">{publicEditions.map((item,k)=><button key={item.name} aria-label={tx("Выбрать ","Choose ")+item.name} aria-pressed={index===k} onClick={()=>select(k,true)}><img alt="" src={shots[k]}/><span>0{k+1} &nbsp; {item.name}</span></button>)}</div>
+      <div className="photos">{publicEditions.map((item,k)=><button key={item.name} aria-label={tx("Выбрать ","Choose ")+item.name} aria-pressed={index===k} onClick={()=>select(k)}><img alt="" src={shots[k]}/><span>0{k+1} &nbsp; {item.name}</span></button>)}</div>
       <div className="transport"><button className="play">{tx("Повторить","Replay")}</button><label htmlFor="clock" id="step">{tx("Сайт готов","Complete")}</label><input id="clock" aria-label={tx("Ход сборки","Assembly timeline")} type="range" min="0" max="8000" step="10" defaultValue="8000"/><output id="time" aria-hidden="true">0:08</output></div>
     </section>
   </div>

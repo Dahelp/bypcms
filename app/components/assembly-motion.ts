@@ -1,5 +1,5 @@
 // One reversible timeline. Measurements run only when the stage resizes.
-export function startAssembly(root:HTMLElement,i:number,en:boolean,autoplay:boolean){
+export function startAssembly(root:HTMLElement,i:number,en:boolean){
 const $=(s:string)=>root.querySelector<HTMLElement>(s)!
 const clock=$('#clock') as HTMLInputElement,play=$('.play'),prints=Array.from(root.querySelectorAll<HTMLButtonElement>('.photos button')),slices=Array.from(root.querySelectorAll<HTMLElement>('.slices>div')),reduce=matchMedia('(prefers-reduced-motion:reduce)'),mobile=matchMedia('(max-width:767px)')
 let position=8000,active=false,frame=0,lastTime=0,settled=-1
@@ -110,7 +110,7 @@ const viewport=new IntersectionObserver(entries=>{
  visibility()
 },{threshold})
 // Prepare the opening frame before the observer can start playback.
-if(autoplay&&!reduce.matches){
+if(!reduce.matches){
  paint(0)
  pause()
  pending=true
